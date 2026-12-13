@@ -195,16 +195,8 @@ function onFilterChange() {
   renderRows();
 }
 
-function bookingOnclick(s, dayName, dateStr) {
-  const textArgs = [s.id, s.className, dayName, dateStr, s.time, s.instructor, s.level, s.duration, s.description]
-    .map(value => JSON.stringify(String(value ?? '')));
-  const args = [
-    ...textArgs.slice(0, 6),
-    String(Number(s.slots) || 0),
-    String(Number(s.price) || 0),
-    ...textArgs.slice(6)
-  ].join(',');
-  return `openBooking(${args})`.replace(/"/g, '&quot;');
+function bookingOnclick(s, dateStr) {
+  return `window.location.href='/booking?schedule_id=${encodeURIComponent(String(s.id || ''))}&date=${encodeURIComponent(String(s.session_date || dateStr || ''))}'`;
 }
 
 function renderRows() {
@@ -254,7 +246,7 @@ function renderRows() {
         <button class="btn bp bsm sch-btn"
           ${full || noPrice ? 'disabled' : ''}
           title="${noPrice ? 'Pricing not set for this class yet — contact the studio' : ''}"
-          onclick="${full || noPrice ? '' : bookingOnclick(s, dayName, dateStr)}">
+          onclick="${full || noPrice ? '' : bookingOnclick(s, dateStr)}">
           ${full ? t('schedule.full') : noPrice ? 'Unavailable' : t('schedule.book')}
         </button>
       </td>

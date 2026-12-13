@@ -62,6 +62,7 @@ test('all server and browser JavaScript assets parse', () => {
   for (const file of [
     'public/pages/home.html',
     'public/pages/schedule.html',
+    'public/pages/booking.html',
     'public/pages/admin.html',
     'public/pages/payment-finish.html',
     'public/pages/payment-pending.html',
@@ -73,6 +74,26 @@ test('all server and browser JavaScript assets parse', () => {
       );
     }
   }
+});
+
+test('Book actions use one dedicated checkout page with description and one guest form', () => {
+  const server = read('server.js');
+  const home = read('public/pages/home.html');
+  const schedule = read('public/pages/schedule.html');
+  const booking = read('public/pages/booking.html');
+  const core = read('public/js/core.js');
+  assert.match(server, /app\.get\('\/booking',\s*\(req,res\)=>res\.sendFile\('booking\.html'/);
+  assert.match(home, /window\.location\.href='\/booking\?schedule_id=/);
+  assert.match(schedule, /window\.location\.href='\/booking\?schedule_id=/);
+  assert.doesNotMatch(home, /onclick="[^\"]*openBooking\(/);
+  assert.doesNotMatch(schedule, /onclick="[^\"]*openBooking\(/);
+  assert.match(booking, /id="booking-checkout-page"/);
+  assert.match(booking, /id="bk-description"/);
+  assert.match(booking, /id="bk-form"[^>]*onsubmit=/);
+  assert.match(booking, /id="bk-fn"/);
+  assert.match(booking, /id="bk-email"/);
+  assert.match(core, /window\.PAGE_ID==='booking'/);
+  assert.match(core, /function completeBooking\(message\)/);
 });
 
 test('guest booking price is verified from the database, not the browser amount', () => {

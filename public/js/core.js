@@ -543,6 +543,7 @@ function injectModals(){
     </div>
   </div>
   <div id="_toast" class="toast"></div>`;
+  if(window.PAGE_ID==='booking') div.querySelector('#bk-mo')?.remove();
   document.body.appendChild(div);
   document.querySelectorAll('.mo').forEach(el=>{
     el.addEventListener('click',function(e){if(e.target===this){this.classList.remove('open');document.body.style.overflow='';}});
@@ -624,7 +625,14 @@ function openBooking(schedId,name,dayName,preferredDateStr,time,instructor,slots
     :_payStatus.configured
     ?'Payment via Midtrans: QRIS, GoPay, OVO, Bank Transfer, Credit Card, Indomaret, etc.'
     :'<span style="color:var(--a)">⚠ Simulation mode active.</span> Configure Midtrans in .env for real payments.';
-  openMo('bk-mo');
+  const checkoutPage=document.getElementById('booking-checkout-page');
+  if(checkoutPage){
+    document.getElementById('booking-shell')?.removeAttribute('hidden');
+    document.getElementById('booking-loading')?.setAttribute('hidden','');
+    document.getElementById('booking-error')?.setAttribute('hidden','');
+    document.title=name+' | Avaia Studio';
+    requestAnimationFrame(()=>document.getElementById('bk-fn')?.focus({preventScroll:true}));
+  }else openMo('bk-mo');
 }
 
 function onBookingDateChange(){
@@ -684,18 +692,14 @@ async function submitBookingWithPayment(){
 
     if(txn.redeemed){
       // Paid instantly using an active package credit — no payment gateway needed
-      qs('#bk-form').style.display='none';
-      qs('#bk-ok-msg').innerHTML=fn+', '+t('msg.bookingfor')+' <strong>'+_BK.name+'</strong> '+t('msg.on')+' '+_BK.dateStr+' '+t('msg.at')+' '+_BK.time+' '+t('msg.confirmedusingcredit')+' <strong>'+esc(txn.packageName||'')+'</strong> '+t('msg.package')+'<br><small style="color:var(--mt);margin-top:4px;display:block">'+txn.creditsLeft+' '+t('msg.creditsleft')+'</small>';
-      qs('#bk-ok').classList.add('show');
+      completeBooking('<strong>'+escHtml(fn)+'</strong> '+t('msg.bookingfor')+' <strong>'+escHtml(_BK.name)+'</strong> '+t('msg.on')+' '+escHtml(_BK.dateStr)+' '+t('msg.at')+' '+escHtml(_BK.time)+' '+t('msg.confirmedusingcredit')+' <strong>'+escHtml(txn.packageName||'')+'</strong> '+t('msg.package')+'<br><small style="color:var(--mt);margin-top:4px;display:block">'+escHtml(txn.creditsLeft)+' '+t('msg.creditsleft')+'</small>');
       updateSlotEl(_BK.schedId);
     } else if(txn.simulated){
       // Simulation mode — confirm immediately
       const r2=await fetchWithTimeout(API+'/api/payment/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:txn.orderId})});
       const sim=await r2.json();
       if(sim.ok){
-        qs('#bk-form').style.display='none';
-        qs('#bk-ok-msg').innerHTML=fn+', '+t('msg.bookingfor')+' <strong>'+_BK.name+'</strong> '+t('msg.on')+' '+_BK.dateStr+' '+t('msg.at')+' '+_BK.time+' '+t('msg.confirmedsaved')+'<br><small style="color:var(--a);margin-top:4px;display:block">'+t('msg.simmodenote')+'</small>';
-        qs('#bk-ok').classList.add('show');
+        completeBooking('<strong>'+escHtml(fn)+'</strong> '+t('msg.bookingfor')+' <strong>'+escHtml(_BK.name)+'</strong> '+t('msg.on')+' '+escHtml(_BK.dateStr)+' '+t('msg.at')+' '+escHtml(_BK.time)+' '+t('msg.confirmedsaved')+'<br><small style="color:var(--a);margin-top:4px;display:block">'+t('msg.simmodenote')+'</small>');
         updateSlotEl(_BK.schedId);
       }else toast(sim.error||t('msg.somethingwrong'),'err');
     }else{
@@ -710,6 +714,21 @@ async function submitBookingWithPayment(){
       });
     }
   }catch(e){toast(t('msg.connectionerror'),'err');if(btn){btn.textContent=t('modal.booking.continue');btn.disabled=false;}}
+}
+
+function completeBooking(message){
+  const page=document.getElementById('booking-checkout-page');
+  if(page){
+    document.getElementById('booking-shell')?.setAttribute('hidden','');
+    const ok=document.getElementById('bk-ok');
+    if(ok){ok.removeAttribute('hidden');ok.classList.add('show');}
+  }else{
+    const form=document.getElementById('bk-form');
+    if(form) form.style.display='none';
+    document.getElementById('bk-ok')?.classList.add('show');
+  }
+  const messageEl=document.getElementById('bk-ok-msg');
+  if(messageEl) messageEl.innerHTML=message;
 }
 
 /* ── MEMBERSHIP PACKAGE PURCHASE (shared modal, used from the Pricing page) ── */

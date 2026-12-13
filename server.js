@@ -3206,6 +3206,7 @@ app.put('/api/notifications/read-all',async(req,res)=>{
 const PG=path.join(__dirname,'public','pages');
 app.get('/',         (req,res)=>res.sendFile('home.html', { root: PG }));
 app.get('/schedule', (req,res)=>res.sendFile('schedule.html', { root: PG }));
+app.get('/booking',  (req,res)=>res.sendFile('booking.html', { root: PG }));
 app.get('/classes',  (req,res)=>res.sendFile('classes.html', { root: PG }));
 app.get('/pricing',  (req,res)=>res.sendFile('pricing.html', { root: PG }));
 app.get('/about',    (req,res)=>res.sendFile('about.html', { root: PG }));

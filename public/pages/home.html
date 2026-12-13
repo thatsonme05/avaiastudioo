@@ -283,7 +283,7 @@ async function loadTodaySchedule() {
         <div class="today-slots ${slotsClass}" data-sid="${s.id}" data-n="${s.slots}">${slotsLabel}</div>
         <button class="btn bp bsm" ${full || noPrice ? 'disabled' : ''}
           title="${noPrice ? 'Pricing not set for this class yet — contact the studio' : ''}"
-          onclick="${full || noPrice ? '' : `openBooking('${esc(s.id)}','${esc(s.className)}','${esc(todayName)}','${dateStr}','${s.time}','${esc(s.instructor)}',${s.slots},${s.price})`}">
+          onclick="${full || noPrice ? '' : `window.location.href='/booking?schedule_id=${encodeURIComponent(String(s.id || ''))}&date=${encodeURIComponent(String(s.session_date || dateStr || ''))}'`}">
           ${full ? t('home.full') : noPrice ? 'Unavailable' : t('home.book')}
         </button>
       </div>`;

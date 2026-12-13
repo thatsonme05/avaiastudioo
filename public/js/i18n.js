@@ -55,6 +55,11 @@ const I18N = {
     'modal.booking.payinfo':'Payment will be processed via Midtrans (QRIS, GoPay, OVO, Bank Transfer, etc.)',
     'modal.booking.continue':'Continue to Payment', 'modal.booking.confirmed':'Booking Confirmed!',
     'modal.booking.close':'Close',
+    'booking.eyebrow':'Class checkout', 'booking.title':'Complete your booking',
+    'booking.intro':'Review the class, then add your details once before payment.',
+    'booking.back':'Back to schedule', 'booking.loading':'Loading class details...',
+    'booking.invalid':'This class session is no longer available.',
+    'booking.required':'Your name, email, and WhatsApp number are required for the booking.',
     // Package modal
     'modal.package.eyebrow':'Membership Package', 'modal.package.price':'Price',
     'modal.package.paynow':'Pay Now', 'modal.package.purchased':'Package Purchased!',
@@ -243,6 +248,11 @@ const I18N = {
     'modal.booking.payinfo':'Pembayaran akan diproses melalui Midtrans (QRIS, GoPay, OVO, Transfer Bank, dll.)',
     'modal.booking.continue':'Lanjut ke Pembayaran', 'modal.booking.confirmed':'Booking Dikonfirmasi!',
     'modal.booking.close':'Tutup',
+    'booking.eyebrow':'Checkout kelas', 'booking.title':'Selesaikan booking Anda',
+    'booking.intro':'Periksa kelasnya, lalu isi data Anda sekali sebelum pembayaran.',
+    'booking.back':'Kembali ke jadwal', 'booking.loading':'Memuat detail kelas...',
+    'booking.invalid':'Sesi kelas ini sudah tidak tersedia.',
+    'booking.required':'Nama, email, dan nomor WhatsApp wajib diisi untuk booking.',
     // Package modal
     'modal.package.eyebrow':'Paket Membership', 'modal.package.price':'Harga',
     'modal.package.paynow':'Bayar Sekarang', 'modal.package.purchased':'Paket Berhasil Dibeli!',
