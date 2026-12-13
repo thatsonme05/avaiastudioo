@@ -32,6 +32,29 @@ test('class descriptions have one clean source and reach both customer surfaces'
   assert.match(core, /qs\('#bk-description'\)\.textContent=_BK\.description/);
 });
 
+test('class descriptions are editable, persisted, and safe on long checkout screens', () => {
+  const server = read('server.js');
+  const admin = read('public/js/admin.js');
+  const adminHtml = read('public/pages/admin.html');
+  const core = read('public/js/core.js');
+  const migration = read('migrations/020_class_descriptions.sql');
+  const globalCss = read('public/css/global.css');
+  assert.match(migration, /add column if not exists description text not null default ''/i);
+  assert.match(server, /function normalizeClassDescription\(value\)/);
+  assert.match(server, /body\.description=normalizeClassDescription\(body\.description\)/);
+  assert.match(server, /const savedDescription\s*=\s*String\(fallback \?\? ''\)\.trim\(\)/);
+  assert.match(adminHtml, /id="cls-mo"[^>]*role="dialog"/);
+  assert.match(adminHtml, /id="cls-desc"[^>]*maxlength="5000"/);
+  assert.match(adminHtml, /id="cls-desc"[^>]*aria-describedby="cls-desc-hint"/);
+  assert.match(admin, /sv\('cls-desc',c\.description\|\|''\)/);
+  assert.match(admin, /description:gv\('cls-desc'\)/);
+  assert.match(core, /id="bk-description"/);
+  assert.match(core, /id="bk-form"/);
+  assert.match(core, /id="bk-fn"/);
+  assert.match(globalCss, /\.mo\{[^}]*overflow-y:auto;overscroll-behavior:contain/);
+  assert.match(globalCss, /\.bk-box\{[^}]*overflow-y:auto/);
+});
+
 test('all server and browser JavaScript assets parse', () => {
   for (const file of ['server.js', 'public/js/core.js', 'public/js/admin.js']) {
     assert.doesNotThrow(() => new vm.Script(read(file), { filename: file }));

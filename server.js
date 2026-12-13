@@ -125,8 +125,14 @@ const CLASS_DESCRIPTIONS = new Map(
 );
 
 function classDescriptionFor(name, fallback=''){
-  const sourceDescription = CLASS_DESCRIPTIONS.get(normalizeClassName(name));
-  return sourceDescription || String(fallback ?? '');
+  const savedDescription = String(fallback ?? '').trim();
+  if(savedDescription) return savedDescription;
+  return CLASS_DESCRIPTIONS.get(normalizeClassName(name)) || '';
+}
+
+function normalizeClassDescription(value){
+  const description=String(value ?? '').trim();
+  return description.length>5000 ? description.slice(0,5000).trim() : description;
 }
 
 function emailBookingConfirm(booking, studioName='Avaia Studio') {
@@ -1244,6 +1250,7 @@ app.post('/api/classes',requireStaff,async(req,res)=>{
     if(!capacity) return res.status(400).json({error:'A valid class capacity greater than 0 is required.'});
     body.capacity=capacity;
   }
+  if(Object.prototype.hasOwnProperty.call(body,'description')) body.description=normalizeClassDescription(body.description);
   if(USE_SB){
     const{data:duplicate,error:duplicateErr}=await supabase.from('classes').select('id').ilike('name',body.name).limit(1);
     if(duplicateErr) return res.status(500).json({error:duplicateErr.message});
@@ -1273,6 +1280,7 @@ app.put('/api/classes/:id',requireStaff,async(req,res)=>{
     if(!capacity) return res.status(400).json({error:'A valid class capacity greater than 0 is required.'});
     body.capacity=capacity;
   }
+  if(Object.prototype.hasOwnProperty.call(body,'description')) body.description=normalizeClassDescription(body.description);
   if(USE_SB){
     if(body.name){
       const{data:duplicate,error:duplicateErr}=await supabase.from('classes').select('id').ilike('name',body.name).neq('id',req.params.id).limit(1);

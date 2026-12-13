@@ -59,6 +59,7 @@
 .sch-filter:focus { outline: none; border-color: var(--p); }
 
 .sch-tbl  { width:100%; border-collapse:collapse; background:var(--wh); }
+.sch-tbl th:last-child,.sch-tbl td:last-child { width:1%; white-space:nowrap; }
 .sch-tbl thead tr { border-bottom:1px solid var(--ln); background:var(--bg); }
 .sch-tbl th {
   text-align:left; padding:11px 18px;
@@ -87,6 +88,8 @@
   .sch-tbl th:nth-child(5),.sch-tbl td:nth-child(5) { display:none; }
   .sch-strip-cell { width: 52px; }
   .sch-slider-title { font-size: 18px; }
+  .sch-filter { flex-basis:100%; min-width:0; }
+  .sch-tbl { min-width:620px; }
 }
 
 .sch-price { font-weight: 600; color: var(--p); font-size: 14px; }

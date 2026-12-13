@@ -667,11 +667,11 @@ async function loadACls(){
     return '<tr><td>'+c.name+'</td><td>'+c.instructor+'</td><td>'+c.level+'</td><td>'+c.duration+'</td><td>'+priceLabel+'</td><td>'+c.capacity+'</td><td><div style="display:flex;gap:6px"><button class="btn bo bsm" onclick="openEditCls(\''+c.id+'\')">Edit</button><button class="btn bd bsm" onclick="delCls(\''+c.id+'\')">Delete</button></div></td></tr>';
   }).join('');
 }
-function openClsMo(){ st('cls-mo-t','Add Class'); sv('cls-eid','');sv('cls-name','');sv('cls-inst','');sv('cls-dur','');sv('cls-cap','');sv('cls-price',''); document.getElementById('cls-lv').value='All Levels'; openMo('cls-mo'); }
+function openClsMo(){ st('cls-mo-t','Add Class'); sv('cls-eid','');sv('cls-name','');sv('cls-inst','');sv('cls-dur','');sv('cls-cap','');sv('cls-desc','');sv('cls-price',''); document.getElementById('cls-lv').value='All Levels'; openMo('cls-mo'); }
 function openEditCls(id){
   const c=ACls.find(x=>x.id===id); if(!c) return;
   st('cls-mo-t','Edit Class'); sv('cls-eid',c.id);sv('cls-name',c.name);sv('cls-inst',c.instructor);
-  document.getElementById('cls-lv').value=c.level;sv('cls-dur',c.duration);sv('cls-cap',c.capacity);
+  document.getElementById('cls-lv').value=c.level;sv('cls-dur',c.duration);sv('cls-cap',c.capacity);sv('cls-desc',c.description||'');
   // Leave the price field blank rather than silently pre-filling 85000 when
   // no price is set — pre-filling made it look like a real saved value, so
   // an admin who didn't touch the field would unintentionally lock the
@@ -688,7 +688,7 @@ async function saveCls(){
     toast('Please enter a valid price greater than 0 — it will not default to any placeholder value.','err');
     return;
   }
-  const body={name:gv('cls-name'),instructor:gv('cls-inst'),level:document.getElementById('cls-lv').value,duration:gv('cls-dur'),capacity:parseInt(gv('cls-cap'))||12,price};
+  const body={name:gv('cls-name'),instructor:gv('cls-inst'),level:document.getElementById('cls-lv').value,duration:gv('cls-dur'),capacity:parseInt(gv('cls-cap'))||12,description:gv('cls-desc'),price};
   if(!body.name||!body.instructor){ toast('Name and instructor are required.','err'); return; }
   const r = id
     ? await fetch('/api/classes/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})

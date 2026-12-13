@@ -511,7 +511,7 @@
 </div>
 
 <!-- CLASS MODAL -->
-<div class="mo" id="cls-mo">
+<div class="mo" id="cls-mo" role="dialog" aria-modal="true" aria-labelledby="cls-mo-t">
   <div class="mbox">
     <button class="mc" onclick="closeMo('cls-mo')">&#215;</button>
     <h2 class="m-title" id="cls-mo-t" style="margin-bottom:20px">Add Class</h2>
@@ -521,6 +521,7 @@
     <div class="fg"><label class="fl">Level</label><select class="fs fi" id="cls-lv"><option>All Levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div></div>
     <div class="fr"><div class="fg"><label class="fl">Duration</label><input type="text" class="fi" id="cls-dur" placeholder="60 minutes"></div>
     <div class="fg"><label class="fl">Capacity</label><input type="number" class="fi" id="cls-cap" placeholder="12"></div></div>
+    <div class="fg"><label class="fl" for="cls-desc">Class Description</label><textarea class="ft fi" id="cls-desc" rows="6" maxlength="5000" aria-describedby="cls-desc-hint" placeholder="Describe what guests can expect from this class."></textarea><p class="sm cls-desc-hint" id="cls-desc-hint">Shown on the Classes page and in the booking checkout.</p></div>
     <div class="fg"><label class="fl">Price (IDR)</label><input type="number" class="fi" id="cls-price" placeholder="e.g. 150000" required></div>
     <button class="btn bp" style="width:100%" onclick="saveCls()">Save Class</button>
   </div>
