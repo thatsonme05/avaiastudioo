@@ -1,39 +1,39 @@
-/* ═══════════════════════════════════════
-   AVAIA STUDIO — i18n.js
-   Simple dictionary-based EN/ID language switch.
-   Load this BEFORE core.js on every page.
-═══════════════════════════════════════ */
+ 
+
+
+
+
 
 const I18N = {
   en: {
-    // Nav
+    
     'nav.home':'Home', 'nav.schedule':'Schedule', 'nav.classes':'Classes',
     'nav.membership':'Membership', 'nav.pricing':'Pricing', 'nav.about':'About Us', 'nav.about.short':'About',
     'nav.locate':'Locate Us', 'nav.feedback':'Feedback',
     'nav.signin':'Sign In', 'nav.signout':'Sign Out', 'nav.dashboard':'Dashboard',
     'nav.loginsignup':'Login / Sign Up',
-    // Notifications
+    
     'notif.title':'Notifications', 'notif.markallread':'Mark all as read',
     'notif.loading':'Loading...', 'notif.empty':'No notifications yet.',
-    // Footer
+    
     'footer.desc':'A boutique yoga studio with a personal, attentive approach.',
     'footer.pages':'Pages', 'footer.contact':'Contact', 'footer.location':'Palu, Indonesia',
     'footer.bookingpolicy':'Booking Policy', 'footer.cancelpolicy':'Cancellation Policy',
     'footer.membershippolicy':'Membership Policy', 'footer.houserules':'House Rules',
     'footer.terms':'Terms & Conditions',
-    // Login modal
+    
     'modal.login.title':'Sign in to your account', 'modal.login.email':'Email',
     'modal.login.password':'Password', 'modal.login.submit':'Sign In',
     'modal.login.noaccount':"Don't have an account?", 'modal.login.signup':'Sign up now',
     'modal.login.forgotpw':'Forgot password?',
-    // Forgot password modal
+    
     'modal.forgotpw.title':'Reset Your Password',
     'modal.forgotpw.subtitle':"Enter your account email and we'll send you a link to reset your password.",
     'modal.forgotpw.submit':'Send Reset Link',
     'modal.forgotpw.backtologin':'Back to sign in',
     'modal.forgotpw.sent.title':'Check Your Email',
     'modal.forgotpw.sent.msg':"If that email is registered, we've sent a link to reset your password. It expires in 30 minutes.",
-    // Register modal
+    
     'modal.register.eyebrow':'Join Us', 'modal.register.title':'Create a Member Account',
     'modal.register.subtitle':'Access the schedule, bookings, class history, and your membership.',
     'modal.register.firstname':'First Name', 'modal.register.lastname':'Last Name',
@@ -42,21 +42,25 @@ const I18N = {
     'modal.register.submit':'Create Account', 'modal.register.hasaccount':'Already have an account?',
     'modal.register.signin':'Sign in here', 'modal.register.created':'Account Created',
     'modal.register.startbooking':'Start Booking',
-    // Booking modal
-    'modal.booking.eyebrow':'Class Reservation', 'modal.booking.date':'Date',
-    'modal.booking.time':'Time', 'modal.booking.price':'Price',
+    
+    'modal.booking.eyebrow':'Class Reservation', 'modal.booking.about':'About this class',
+    'modal.booking.date':'Date', 'modal.booking.time':'Time', 'modal.booking.duration':'Duration',
+    'modal.booking.instructor':'Instructor', 'modal.booking.location':'Location',
+    'modal.booking.spots':'Spots left', 'modal.booking.price':'Price',
+    'modal.booking.summary':'Payment summary', 'modal.booking.subtotal':'Subtotal',
+    'modal.booking.total':'Total', 'modal.booking.guest':'Your details',
     'modal.booking.firstname':'First Name', 'modal.booking.lastname':'Last Name',
     'modal.booking.email':'Email', 'modal.booking.whatsapp':'WhatsApp Number',
     'modal.booking.note':'Note (optional)', 'modal.booking.noteph':'Injury, pregnancy, etc.',
     'modal.booking.payinfo':'Payment will be processed via Midtrans (QRIS, GoPay, OVO, Bank Transfer, etc.)',
     'modal.booking.continue':'Continue to Payment', 'modal.booking.confirmed':'Booking Confirmed!',
     'modal.booking.close':'Close',
-    // Package modal
+    
     'modal.package.eyebrow':'Membership Package', 'modal.package.price':'Price',
     'modal.package.paynow':'Pay Now', 'modal.package.purchased':'Package Purchased!',
     'modal.package.godashboard':'Go to Dashboard',
     'modal.package.simnote':'Simulation mode — configure Midtrans for real payments.',
-    // Shared toasts / messages
+    
     'msg.enteremailpass':'Please enter your email/username and password.',
     'msg.enteremail':'Please enter your email address.',
     'msg.welcomeback':'Welcome back,',
@@ -79,7 +83,7 @@ const I18N = {
     'msg.paymentvia':'Payment via Midtrans: QRIS, GoPay, OVO, Bank Transfer, Credit Card, Indomaret, etc.',
     'unit.creditvalid':'class credit(s) · valid for',
     'unit.daysfrompurchase':'days from purchase',
-    // Home page
+    
     'home.happeningtoday':'Happening Today', 'home.todaysschedule':"Today's Schedule",
     'home.fullschedule':'Full Schedule', 'home.whatweoffer':'What we offer',
     'home.featuredclasses':'Featured Classes', 'home.seeall':'See all',
@@ -93,7 +97,7 @@ const I18N = {
     'home.slide2.title':'Find Your Balance', 'home.slide2.sub':'A space to pause, reconnect, and move with purpose',
     'home.slide3.title':'Wellness, One Practice at a Time.',
     'home.slide3.sub':'Creating meaningful movement and a welcoming community for every body',
-    // About page
+    
     'about.eyebrow':'About Us', 'about.title':'A yoga studio with a personal approach',
     'about.ourstory':'Our Story', 'about.storytitle':"Yoga isn't about<br>a perfect posture",
     'about.joinnow':'Join Now', 'about.viewclasses':'View Classes',
@@ -104,7 +108,7 @@ const I18N = {
     'about.val4.t':'Flexible Schedule', 'about.val4.d':'12+ sessions per week from 07:00 AM to 21:00 PM.',
     'about.val5.t':'All Levels Welcome', 'about.val5.d':'Classes for beginners through experienced practitioners.',
     'about.val6.t':'A Warm Community', 'about.val6.d':'bringing all wellness community in Palu to sharing good energy.',
-    // Schedule page
+    
     'schedule.eyebrow':'Class schedule', 'schedule.title':'Choose a time that works for you',
     'schedule.subtitle':'Click the <strong>Book</strong> button to reserve — saved directly to the database',
     'schedule.live':'Live — slots update automatically',
@@ -115,12 +119,12 @@ const I18N = {
     'schedule.full':'Full', 'schedule.almostfull':'almost full', 'schedule.spots':'spots',
     'schedule.book':'Book',
     'schedule.instructor':'Instructor', 'schedule.leveldiff':'Level of difficulty',
-    // Classes page
+    
     'classes.eyebrow':'Our studio', 'classes.title':'All classes',
     'classes.filter.all':'All', 'classes.filter.alllevels':'All Levels', 'classes.filter.beginner':'Beginner',
     'classes.capacity':'Capacity', 'classes.people':'people', 'classes.viewschedule':'View Schedule',
     'classes.noclasses':'No classes yet.', 'classes.failedload':'Failed to load.',
-    // Pricing page
+    
     'pricing.eyebrow':'Membership', 'pricing.title':'Choose your plan',
     'pricing.getstarted':'Get Started', 'pricing.signupbook':'Sign Up & Book',
     'pricing.notavailable':'This package is not available for purchase yet. Please contact the studio directly.',
@@ -151,7 +155,7 @@ const I18N = {
     'pricing.pkg4.feat2':'Best value per class', 'pricing.pkg4.feat3':'Priority booking',
     'pricing.feataccess':'Access to all facilities', 'pricing.featmat':'Mat provided',
     'pricing.featonline':'Online booking',
-    // Locate page
+    
     'locate.eyebrow':'Find Us', 'locate.title':'Visit our studio',
     'locate.address':'Address', 'locate.phone':'Phone', 'locate.email':'Email', 'locate.hours':'Hours',
     'locate.visitus':'Visit Us', 'locate.findstudio':'Find our studio',
@@ -159,7 +163,7 @@ const I18N = {
     'locate.openinghours':'Opening Hours',
     'locate.privatevehicle':'Private Vehicle', 'locate.privatevehicledesc':'Parking is available in front of the studio. Free for members.',
     'locate.ridehailing':'Ride-Hailing', 'locate.ridehailingdesc':'Search on Gojek or Grab. Drop-off zone is right at the entrance.',
-    // Feedback page
+    
     'feedback.eyebrow':'Your voice matters', 'feedback.title':'Feedback',
     'feedback.sharetitle':'Share your thoughts',
     'feedback.subtitle':'All your feedback is read directly by the Avaia Studio team.',
@@ -175,7 +179,7 @@ const I18N = {
     'feedback.directcontact':'Direct Contact', 'feedback.servicehours':'Service Hours',
     'feedback.msgrequired':'Message cannot be empty.', 'feedback.failedsend':'Failed to send.',
     'fb.r1':'Very Poor', 'fb.r2':'Poor', 'fb.r3':'Fair', 'fb.r4':'Good', 'fb.r5':'Excellent',
-    // Booking/package confirmation flow
+    
     'msg.fillbookingfields':'Please fill in your name, email, and WhatsApp number.',
     'msg.processing':'Processing...',
     'msg.bookingfor':'your booking for', 'msg.on':'on', 'msg.at':'at',
@@ -190,34 +194,34 @@ const I18N = {
     'time.justnow':'Just now', 'time.minago':'min ago', 'time.hrago':'hr ago', 'time.dayago':'day(s) ago',
   },
   id: {
-    // Nav
+    
     'nav.home':'Beranda', 'nav.schedule':'Jadwal', 'nav.classes':'Kelas',
     'nav.membership':'Membership', 'nav.pricing':'Harga', 'nav.about':'Tentang Kami', 'nav.about.short':'Tentang',
     'nav.locate':'Lokasi Kami', 'nav.feedback':'Masukan',
     'nav.signin':'Masuk', 'nav.signout':'Keluar', 'nav.dashboard':'Dasbor',
     'nav.loginsignup':'Masuk / Daftar',
-    // Notifications
+    
     'notif.title':'Notifikasi', 'notif.markallread':'Tandai semua dibaca',
     'notif.loading':'Memuat...', 'notif.empty':'Belum ada notifikasi.',
-    // Footer
+    
     'footer.desc':'Studio yoga butik dengan pendekatan personal dan penuh perhatian.',
     'footer.pages':'Halaman', 'footer.contact':'Kontak', 'footer.location':'Palu, Indonesia',
     'footer.bookingpolicy':'Kebijakan Booking', 'footer.cancelpolicy':'Kebijakan Pembatalan',
     'footer.membershippolicy':'Kebijakan Membership', 'footer.houserules':'Aturan Studio',
     'footer.terms':'Syarat & Ketentuan',
-    // Login modal
+    
     'modal.login.title':'Masuk ke akun Anda', 'modal.login.email':'Email',
     'modal.login.password':'Kata Sandi', 'modal.login.submit':'Masuk',
     'modal.login.noaccount':'Belum punya akun?', 'modal.login.signup':'Daftar sekarang',
     'modal.login.forgotpw':'Lupa kata sandi?',
-    // Forgot password modal
+    
     'modal.forgotpw.title':'Atur Ulang Kata Sandi',
     'modal.forgotpw.subtitle':'Masukkan email akun Anda dan kami akan mengirimkan tautan untuk mengatur ulang kata sandi.',
     'modal.forgotpw.submit':'Kirim Tautan Reset',
     'modal.forgotpw.backtologin':'Kembali ke halaman masuk',
     'modal.forgotpw.sent.title':'Periksa Email Anda',
     'modal.forgotpw.sent.msg':'Jika email tersebut terdaftar, kami telah mengirimkan tautan untuk mengatur ulang kata sandi. Tautan berlaku selama 30 menit.',
-    // Register modal
+    
     'modal.register.eyebrow':'Gabung Bersama Kami', 'modal.register.title':'Buat Akun Member',
     'modal.register.subtitle':'Akses jadwal, booking, riwayat kelas, dan membership Anda.',
     'modal.register.firstname':'Nama Depan', 'modal.register.lastname':'Nama Belakang',
@@ -226,21 +230,25 @@ const I18N = {
     'modal.register.submit':'Buat Akun', 'modal.register.hasaccount':'Sudah punya akun?',
     'modal.register.signin':'Masuk di sini', 'modal.register.created':'Akun Berhasil Dibuat',
     'modal.register.startbooking':'Mulai Booking',
-    // Booking modal
-    'modal.booking.eyebrow':'Reservasi Kelas', 'modal.booking.date':'Tanggal',
-    'modal.booking.time':'Waktu', 'modal.booking.price':'Harga',
+    
+    'modal.booking.eyebrow':'Reservasi Kelas', 'modal.booking.about':'Tentang kelas ini',
+    'modal.booking.date':'Tanggal', 'modal.booking.time':'Waktu', 'modal.booking.duration':'Durasi',
+    'modal.booking.instructor':'Instruktur', 'modal.booking.location':'Lokasi',
+    'modal.booking.spots':'Sisa slot', 'modal.booking.price':'Harga',
+    'modal.booking.summary':'Ringkasan pembayaran', 'modal.booking.subtotal':'Subtotal',
+    'modal.booking.total':'Total', 'modal.booking.guest':'Data Anda',
     'modal.booking.firstname':'Nama Depan', 'modal.booking.lastname':'Nama Belakang',
     'modal.booking.email':'Email', 'modal.booking.whatsapp':'Nomor WhatsApp',
     'modal.booking.note':'Catatan (opsional)', 'modal.booking.noteph':'Cedera, kehamilan, dll.',
     'modal.booking.payinfo':'Pembayaran akan diproses melalui Midtrans (QRIS, GoPay, OVO, Transfer Bank, dll.)',
     'modal.booking.continue':'Lanjut ke Pembayaran', 'modal.booking.confirmed':'Booking Dikonfirmasi!',
     'modal.booking.close':'Tutup',
-    // Package modal
+    
     'modal.package.eyebrow':'Paket Membership', 'modal.package.price':'Harga',
     'modal.package.paynow':'Bayar Sekarang', 'modal.package.purchased':'Paket Berhasil Dibeli!',
     'modal.package.godashboard':'Ke Dasbor',
     'modal.package.simnote':'Mode simulasi — atur Midtrans untuk pembayaran sungguhan.',
-    // Shared toasts / messages
+    
     'msg.enteremailpass':'Silakan masukkan email/username dan kata sandi Anda.',
     'msg.enteremail':'Silakan masukkan alamat email Anda.',
     'msg.welcomeback':'Selamat datang kembali,',
@@ -263,7 +271,7 @@ const I18N = {
     'msg.paymentvia':'Pembayaran via Midtrans: QRIS, GoPay, OVO, Transfer Bank, Kartu Kredit, Indomaret, dll.',
     'unit.creditvalid':'kredit kelas · berlaku selama',
     'unit.daysfrompurchase':'hari sejak pembelian',
-    // Home page
+    
     'home.happeningtoday':'Hari Ini', 'home.todaysschedule':'Jadwal Hari Ini',
     'home.fullschedule':'Jadwal Lengkap', 'home.whatweoffer':'Yang kami tawarkan',
     'home.featuredclasses':'Kelas Unggulan', 'home.seeall':'Lihat semua',
@@ -277,7 +285,7 @@ const I18N = {
     'home.slide2.title':'Temukan Keseimbangan Anda', 'home.slide2.sub':'Ruang untuk jeda, terhubung kembali, dan bergerak dengan tujuan',
     'home.slide3.title':'Kesehatan, Satu Latihan dalam Satu Waktu.',
     'home.slide3.sub':'Menciptakan gerakan bermakna dan komunitas yang hangat untuk semua orang',
-    // About page
+    
     'about.eyebrow':'Tentang Kami', 'about.title':'Studio yoga dengan pendekatan personal',
     'about.ourstory':'Kisah Kami', 'about.storytitle':'Yoga bukan soal<br>postur yang sempurna',
     'about.joinnow':'Gabung Sekarang', 'about.viewclasses':'Lihat Kelas',
@@ -288,7 +296,7 @@ const I18N = {
     'about.val4.t':'Jadwal Fleksibel', 'about.val4.d':'12+ sesi per minggu dari pukul 07:00 hingga 21:00.',
     'about.val5.t':'Semua Level Diterima', 'about.val5.d':'Kelas untuk pemula hingga praktisi berpengalaman.',
     'about.val6.t':'Komunitas yang Hangat', 'about.val6.d':'menyatukan komunitas kebugaran di Palu untuk berbagi energi positif.',
-    // Schedule page
+    
     'schedule.eyebrow':'Jadwal kelas', 'schedule.title':'Pilih waktu yang sesuai untuk Anda',
     'schedule.subtitle':'Klik tombol <strong>Booking</strong> untuk memesan — langsung tersimpan ke database',
     'schedule.live':'Live — slot diperbarui otomatis',
@@ -299,12 +307,12 @@ const I18N = {
     'schedule.full':'Penuh', 'schedule.almostfull':'hampir penuh', 'schedule.spots':'slot',
     'schedule.book':'Booking',
     'schedule.instructor':'Instruktur', 'schedule.leveldiff':'Tingkat kesulitan',
-    // Classes page
+    
     'classes.eyebrow':'Studio kami', 'classes.title':'Semua kelas',
     'classes.filter.all':'Semua', 'classes.filter.alllevels':'Semua Level', 'classes.filter.beginner':'Pemula',
     'classes.capacity':'Kapasitas', 'classes.people':'orang', 'classes.viewschedule':'Lihat Jadwal',
     'classes.noclasses':'Belum ada kelas.', 'classes.failedload':'Gagal memuat.',
-    // Pricing page
+    
     'pricing.eyebrow':'Membership', 'pricing.title':'Pilih paket Anda',
     'pricing.getstarted':'Mulai Sekarang', 'pricing.signupbook':'Daftar & Booking',
     'pricing.notavailable':'Paket ini belum tersedia untuk dibeli. Silakan hubungi studio langsung.',
@@ -335,7 +343,7 @@ const I18N = {
     'pricing.pkg4.feat2':'Nilai terbaik per kelas', 'pricing.pkg4.feat3':'Prioritas booking',
     'pricing.feataccess':'Akses ke semua fasilitas', 'pricing.featmat':'Matras disediakan',
     'pricing.featonline':'Booking online',
-    // Locate page
+    
     'locate.eyebrow':'Temukan Kami', 'locate.title':'Kunjungi studio kami',
     'locate.address':'Alamat', 'locate.phone':'Telepon', 'locate.email':'Email', 'locate.hours':'Jam Buka',
     'locate.visitus':'Kunjungi Kami', 'locate.findstudio':'Temukan studio kami',
@@ -343,7 +351,7 @@ const I18N = {
     'locate.openinghours':'Jam Buka',
     'locate.privatevehicle':'Kendaraan Pribadi', 'locate.privatevehicledesc':'Tersedia parkir di depan studio. Gratis untuk member.',
     'locate.ridehailing':'Ojek/Taksi Online', 'locate.ridehailingdesc':'Cari di Gojek atau Grab. Titik penjemputan tepat di pintu masuk.',
-    // Feedback page
+    
     'feedback.eyebrow':'Suara Anda penting', 'feedback.title':'Masukan',
     'feedback.sharetitle':'Bagikan pendapat Anda',
     'feedback.subtitle':'Semua masukan Anda dibaca langsung oleh tim Avaia Studio.',
@@ -359,7 +367,7 @@ const I18N = {
     'feedback.directcontact':'Kontak Langsung', 'feedback.servicehours':'Jam Layanan',
     'feedback.msgrequired':'Pesan tidak boleh kosong.', 'feedback.failedsend':'Gagal mengirim.',
     'fb.r1':'Sangat Buruk', 'fb.r2':'Buruk', 'fb.r3':'Cukup', 'fb.r4':'Baik', 'fb.r5':'Sangat Baik',
-    // Booking/package confirmation flow
+    
     'msg.fillbookingfields':'Silakan lengkapi nama, email, dan nomor WhatsApp Anda.',
     'msg.processing':'Memproses...',
     'msg.bookingfor':'booking Anda untuk', 'msg.on':'pada', 'msg.at':'pukul',
@@ -400,10 +408,10 @@ function applyI18n(root){
   });
 }
 
-// Display-only day/month names. IMPORTANT: these are for showing dates to
-// the person only — the actual DAY/MON arrays in core.js stay in English
-// everywhere else, since day names double as data-matching keys against
-// what's stored in the schedule table. Never use these for comparisons.
+
+
+
+
 const MON_DISPLAY = {
   en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
   id: ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],

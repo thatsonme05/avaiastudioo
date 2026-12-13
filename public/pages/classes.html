@@ -52,17 +52,23 @@ function renderCls() {
   if (!g) return;
   const list = curFilter === 'all' ? allCls : allCls.filter(c => c.level === curFilter);
   if (!list.length) { g.innerHTML=`<p style="padding:40px;color:var(--mt);grid-column:span 3">${t('classes.noclasses')}</p>`; return; }
-  g.innerHTML = list.map(c=>`
+  g.innerHTML = list.map(c=>{
+    const description = c.description
+      ? `<p class="cls-desc2">${escHtml(c.description).replace(/\r?\n\r?\n/g,'</p><p class="cls-desc2">').replace(/\r?\n/g,'<br>')}</p>`
+      : '';
+    return `
     <div class="cls-card2">
-      <p class="cls-tag2">${c.level}</p>
-      <h3 class="h3" style="margin-bottom:6px">${c.name}</h3>
-      <p style="font-size:13px;color:var(--mt);margin-bottom:4px">${c.instructor}</p>
-      <p class="sm">${t('classes.capacity')}: ${c.capacity} ${t('classes.people')}</p>
+      <p class="cls-tag2">${escHtml(c.level || '')}</p>
+      <h3 class="h3" style="margin-bottom:6px">${escHtml(c.name || '')}</h3>
+      <p style="font-size:13px;color:var(--mt);margin-bottom:4px">${escHtml(c.instructor || '')}</p>
+      ${description}
+      <p class="sm">${t('classes.capacity')}: ${escHtml(c.capacity ?? '')} ${t('classes.people')}</p>
       <div class="cls-ft2">
-        <span class="sm">${c.duration}</span>
+        <span class="sm">${escHtml(c.duration || '')}</span>
         <a href="/schedule" class="btn bp bsm">${t('classes.viewschedule')}</a>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 async function pageInit() {
   try {

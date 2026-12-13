@@ -472,32 +472,44 @@ function injectModals(){
       </div>
     </div>
   </div>
-  <div class="mo" id="bk-mo">
-    <div class="mbox">
-      <button class="mc" onclick="closeMo('bk-mo')">&#215;</button>
-      <p class="m-eye">${t('modal.booking.eyebrow')}</p>
-      <h2 class="m-title" id="bk-title">—</h2>
-      <p class="m-sub" id="bk-meta">—</p>
-      <div class="bk-bar">
-        <div class="bk-bi bk-bi-date">
-          <select id="bk-date-select" class="bk-date-select" onchange="onBookingDateChange()"></select>
-          <span class="lbl">${t('modal.booking.date')}</span>
-        </div>
-        <div class="bk-bi"><strong id="bk-time">—</strong><span class="lbl">${t('modal.booking.time')}</span></div>
-        <div class="bk-bi"><strong id="bk-price">—</strong><span class="lbl">${t('modal.booking.price')}</span></div>
-      </div>
-      <div id="bk-form">
-        <div class="fr">
-          <div class="fg"><label class="fl">${t('modal.booking.firstname')}</label><input type="text" class="fi" id="bk-fn"></div>
-          <div class="fg"><label class="fl">${t('modal.booking.lastname')}</label><input type="text" class="fi" id="bk-ln"></div>
-        </div>
-        <div class="fg"><label class="fl">${t('modal.booking.email')}</label><input type="email" class="fi" id="bk-email"></div>
-        <div class="fg"><label class="fl">${t('modal.booking.whatsapp')}</label><input type="tel" class="fi" id="bk-phone"></div>
-        <div class="fg"><label class="fl">${t('modal.booking.note')}</label><input type="text" class="fi" id="bk-note" placeholder="${t('modal.booking.noteph')}"></div>
-        <div style="background:var(--bg);border:1px solid var(--ln);padding:14px;margin-bottom:16px;font-size:13px;color:var(--mt)" id="bk-pay-info">
-          ${t('modal.booking.payinfo')}
-        </div>
-        <button class="btn bp" style="width:100%" id="bk-submit-btn" onclick="submitBookingWithPayment()">${t('modal.booking.continue')}</button>
+  <div class="mo" id="bk-mo" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+    <div class="mbox bk-box">
+      <button class="mc" onclick="closeMo('bk-mo')" aria-label="Close booking">&#215;</button>
+      <div class="bk-layout">
+        <section class="bk-details">
+          <p class="m-eye">${t('modal.booking.eyebrow')}</p>
+          <h2 class="m-title" id="bk-title">...</h2>
+          <p class="m-sub" id="bk-meta">...</p>
+          <p class="bk-label">${t('modal.booking.about')}</p>
+          <p class="bk-description" id="bk-description">...</p>
+          <dl class="bk-session" aria-label="Class details">
+            <div><dt><span class="bk-detail-icon" aria-hidden="true">▣</span>${t('modal.booking.date')}</dt><dd id="bk-date">...</dd></div>
+            <div><dt><span class="bk-detail-icon" aria-hidden="true">◷</span>${t('modal.booking.time')}</dt><dd id="bk-time">...</dd></div>
+            <div><dt><span class="bk-detail-icon" aria-hidden="true">◌</span>${t('modal.booking.location')}</dt><dd id="bk-location">...</dd></div>
+            <div><dt><span class="bk-detail-icon" aria-hidden="true">○</span>${t('modal.booking.instructor')}</dt><dd id="bk-instructor">...</dd></div>
+            <div><dt><span class="bk-detail-icon" aria-hidden="true">⌁</span>${t('modal.booking.spots')}</dt><dd id="bk-spots">...</dd></div>
+          </dl>
+        </section>
+        <section class="bk-panel" id="bk-form">
+          <div class="bk-summary">
+            <div class="bk-summary-head"><strong>${t('modal.booking.summary')}</strong><span id="bk-summary-price">...</span></div>
+            <div class="bk-summary-row"><span id="bk-summary-item">...</span><strong id="bk-summary-item-price">...</strong></div>
+            <div class="bk-summary-row"><span>${t('modal.booking.subtotal')}</span><span id="bk-subtotal">...</span></div>
+            <div class="bk-summary-total"><strong>${t('modal.booking.total')}</strong><strong id="bk-total">...</strong></div>
+          </div>
+          <div class="bk-guest">
+            <p class="bk-label">${t('modal.booking.guest')}</p>
+            <div class="fr">
+              <div class="fg"><label class="fl" for="bk-fn">${t('modal.booking.firstname')}</label><input type="text" class="fi" id="bk-fn" autocomplete="given-name"></div>
+              <div class="fg"><label class="fl" for="bk-ln">${t('modal.booking.lastname')}</label><input type="text" class="fi" id="bk-ln" autocomplete="family-name"></div>
+            </div>
+            <div class="fg"><label class="fl" for="bk-email">${t('modal.booking.email')}</label><input type="email" class="fi" id="bk-email" autocomplete="email"></div>
+            <div class="fg"><label class="fl" for="bk-phone">${t('modal.booking.whatsapp')}</label><input type="tel" class="fi" id="bk-phone" autocomplete="tel"></div>
+            <div class="fg"><label class="fl" for="bk-note">${t('modal.booking.note')}</label><input type="text" class="fi" id="bk-note" placeholder="${t('modal.booking.noteph')}"></div>
+          </div>
+          <div class="bk-pay-info" id="bk-pay-info">${t('modal.booking.payinfo')}</div>
+          <button class="btn bp bk-submit" id="bk-submit-btn" onclick="submitBookingWithPayment()">${t('modal.booking.continue')}</button>
+        </section>
       </div>
       <div class="ok-wrap" id="bk-ok">
         <div class="ok-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
@@ -539,31 +551,63 @@ function injectModals(){
 
 function openMo(id){const el=document.getElementById(id);if(el){el.classList.add('open');document.body.style.overflow='hidden';}}
 function closeMo(id){const el=document.getElementById(id);if(el){el.classList.remove('open');document.body.style.overflow='';}}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const open=document.querySelector('.mo.open');
+    if(open) closeMo(open.id);
+  }
+});
 
 /* ── BOOKING + PAYMENT ── */
 let _BK=null;
 
-// Booking sessions are tied to ONE exact calendar date. The booking modal
-// therefore never generates a recurring weekly list; it uses the date of the
-// schedule row that the member actually clicked.
-function openBooking(schedId,name,dayName,preferredDateStr,time,instructor,slots,price){
+function defaultClassDescription(name, level, duration){
+  const label=String(name||'').toLowerCase();
+  const idLang=typeof getLang==='function' && getLang()==='id';
+  const descriptions=idLang?[
+    [/vinyasa|flow/,'Latihan mengalir yang menghubungkan napas dengan gerakan. Ikuti rangkaian yang stabil untuk membangun kekuatan, kelenturan, dan fokus.'],
+    [/hatha/,'Latihan dengan tempo tenang untuk mengeksplorasi alignment, napas, dan gerakan yang lebih sadar. Setiap pose diberi waktu untuk dirasakan.'],
+    [/yin/,'Latihan dengan tempo lambat, tahanan pose yang lebih panjang, dan transisi yang tenang. Beri ruang untuk melembutkan tubuh dan mengatur napas.'],
+    [/beginner|foundation|basic/,'Kelas yang ramah untuk mempelajari dasar latihan. Instruktur akan memandu gerakan, napas, dan pilihan yang sederhana.'],
+    [/meditat|breath|mindful/,'Sesi tenang yang berpusat pada napas, perhatian, dan panduan lembut. Luangkan waktu untuk berhenti sejenak dan kembali terhubung.']
+  ]:[
+    [/vinyasa|flow/,'A flowing practice that links breath with movement. Expect a steady sequence with room to build strength, mobility, and focus.'],
+    [/hatha/,'A steady practice with time to explore alignment, breath, and grounded movement. A considered pace makes space to settle into each pose.'],
+    [/yin/,'A slower practice using longer holds and quiet transitions. The class creates space to soften, breathe, and notice how the body feels.'],
+    [/beginner|foundation|basic/,'A welcoming class for learning the foundations of the practice. You will be guided through clear movements, breathing, and simple options.'],
+    [/meditat|breath|mindful/,'A quiet session centred on breath, attention, and gentle guidance. Leave with a little more space to pause and reconnect.']
+  ];
+  const match=descriptions.find(([pattern])=>pattern.test(label));
+  if(match) return match[1];
+  const levelText=level&&level!=='All Levels'?String(level).toLowerCase()+' ':idLang?'semua level ': 'all-level ';
+  const durationText=duration?` ${String(duration).toLowerCase()}`:'';
+  return idLang
+    ? `Kelas ${levelText}${durationText} dengan panduan yang jelas, gerakan yang terarah, dan pilihan untuk berlatih sesuai kemampuan Anda.`
+    : `A guided ${levelText}class${durationText} with clear instruction, steady movement, and options to work at your own pace.`;
+}
+
+// Booking sessions are tied to one exact calendar date. The booking view uses
+// the date of the schedule row that the member actually clicked.
+function openBooking(schedId,name,dayName,preferredDateStr,time,instructor,slots,price,level,duration,description){
   const dateStr = preferredDateStr || '';
-  // Never turn a missing/invalid price into IDR 0. The server verifies the
-  // class price from the database; this guard only prevents a stale page from
-  // showing a misleading zero before that request is made.
   const numericPrice=Number(price);
   const hasValidPrice=Number.isFinite(numericPrice)&&numericPrice>0;
-  _BK={schedId,name,dayName,dateStr,time,instructor,slots,price:hasValidPrice?numericPrice:null};
+  _BK={schedId,name,dayName,dateStr,time,instructor,slots,level,duration,
+    description:description||defaultClassDescription(name,level,duration),
+    price:hasValidPrice?numericPrice:null};
   qs('#bk-title').textContent=name;
-  qs('#bk-meta').textContent='Instructor: '+instructor+' · '+slots+' spots left';
-  const dsel=document.getElementById('bk-date-select');
-  if(dsel){
-    dsel.innerHTML = `<option value="0">${esc(dateStr)}</option>`;
-    dsel.value='0';
-    dsel.disabled=true;
-  }
-  qs('#bk-time').textContent=time;
-  qs('#bk-price').textContent=hasValidPrice?'IDR '+numericPrice.toLocaleString('en-US'):'Unavailable';
+  qs('#bk-meta').textContent=[level||'All Levels',duration].filter(Boolean).join(' · ');
+  qs('#bk-description').textContent=_BK.description;
+  qs('#bk-date').textContent=dateStr;
+  qs('#bk-time').textContent=time||'Not set';
+  qs('#bk-location').textContent=ST.address||ST.studioName||'Avaia Studio';
+  qs('#bk-instructor').textContent=instructor||'Studio team';
+  qs('#bk-spots').textContent=String(slots)+' '+t('modal.booking.spots');
+  const displayPrice=hasValidPrice?'IDR '+numericPrice.toLocaleString('en-US'):'Unavailable';
+  ['bk-summary-price','bk-summary-item-price','bk-subtotal','bk-total'].forEach(id=>{
+    const el=qs('#'+id); if(el) el.textContent=displayPrice;
+  });
+  qs('#bk-summary-item').textContent=name;
   if(CU){
     const p=(CU.name||'').split(' ');
     sv('bk-fn',p[0]||'');sv('bk-ln',p.slice(1).join(' ')||'');
@@ -573,7 +617,7 @@ function openBooking(schedId,name,dayName,preferredDateStr,time,instructor,slots
   qs('#bk-form').style.display='block';
   qs('#bk-ok').classList.remove('show');
   const btn=document.getElementById('bk-submit-btn');
-  if(btn){btn.textContent='Continue to Payment';btn.disabled=!hasValidPrice;}
+  if(btn){btn.textContent=t('modal.booking.continue');btn.disabled=!hasValidPrice;}
   const info=document.getElementById('bk-pay-info');
   if(info) info.innerHTML=!hasValidPrice
     ?'<span style="color:var(--a)">The price for this class is not available yet. Please contact the studio.</span>'
@@ -743,6 +787,7 @@ function gv(id){const e=document.getElementById(id);return e?e.value.trim():'';}
 function sv(id,v){const e=document.getElementById(id);if(e)e.value=v;}
 function qs(sel){return document.querySelector(sel);}
 function esc(s){return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+function escHtml(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function fmtRp(n){return'IDR '+Number(n||0).toLocaleString('en-US');}
 
 /* ── REALTIME (polling — no Socket.IO, safe on any budget hosting) ── */
