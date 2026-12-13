@@ -1,0 +1,144 @@
+[
+  {
+    "name": "Yoga for Move on",
+    "type": "Yoga",
+    "instructor": "Ava Amanda",
+    "level": "All Levels",
+    "description": "Buat urfia biar move on"
+  },
+  {
+    "name": "Beginner Vinyasa",
+    "aliases": ["Beginners Vinyasa"],
+    "type": "Yoga",
+    "instructor": "Agatha",
+    "level": "Beginner",
+    "description": "A beginner-friendly Vinyasa class where we explore the fundamentals of yoga through mindful movement and breath. We’ll work with Sun Salutations A, B, and/or C, learn basic asanas and alignment, and move through a steady-paced flow without feeling rushed.\n\nA space to build confidence, connect with your breath, and enjoy your practice at your own pace. Suitable for beginners and anyone looking to revisit the basics."
+  },
+  {
+    "name": "Morning Boost Vinyasa",
+    "type": "Yoga",
+    "instructor": "Agatha",
+    "level": "Intermediate",
+    "description": "An energising, dynamic Vinyasa class designed to build strength, balance, and mobility. Expect a faster-paced flow with opportunities to explore arm balances, inversions, and different movement challenges, guided by the theme of each class.\n\nSuitable for intermediate practitioners with prior Vinyasa experience and familiarity with Sun Salutations. Students should be comfortable following a flowing sequence with minimal step-by-step guidance. Not suitable for beginners."
+  },
+  {
+    "name": "Vinyasa To Yin",
+    "type": "Yoga",
+    "instructor": "Agatha",
+    "level": "All Levels",
+    "description": "A gentle, mindful Vinyasa flow followed by a calming Yin Yoga practice. We’ll spend the first 40 minutes moving with breath to gently warm up the body, followed by 20 minutes of slow, restorative Yin shapes to release tension, unwind, and prepare the body and mind for a restful evening.\n\nOpen to all levels, but some basic yoga experience is recommended. Ideally, students have attended at least 3–4 beginner classes before joining."
+  },
+  {
+    "name": "Core Awakening",
+    "aliases": ["Mat Pilates : Core awakening"],
+    "type": "Mat Pilates",
+    "instructor": "Yovita",
+    "level": "All Levels",
+    "description": "An energizing class designed to activate and strengthen your core while improving body awareness, stability, and control. A perfect balance of mindful movement and muscle engagement."
+  },
+  {
+    "name": "Full Body Sculpt",
+    "aliases": ["Mat Pilates : Full Body Sculpt"],
+    "type": "Mat Pilates",
+    "instructor": "Yovita",
+    "level": "All Levels",
+    "description": "A full-body workout focused on building strength, improving muscle endurance, and enhancing overall body tone. Challenge your muscles through controlled and intentional movements"
+  },
+  {
+    "name": "Strong Beginnings",
+    "type": "Mat Pilates",
+    "instructor": "Yovita",
+    "level": "Beginner",
+    "description": "Build strength from the ground up with beginner-friendly exercises targeting your core, glutes, legs, and upper body. Develop confidence, control, and endurance through mindful movement"
+  },
+  {
+    "name": "Body Reset",
+    "aliases": ["Mat Pilates : Body Reset"],
+    "type": "Mat Pilates",
+    "instructor": "Yovita",
+    "level": "Beginner",
+    "description": "Reset your body through gentle yet effective Pilates movements. Focus on activating your muscles, improving posture, and restoring balance through a mindful full-body workout"
+  },
+  {
+    "name": "The First Flow",
+    "type": "Mat Pilates",
+    "instructor": "Yovita",
+    "level": "Beginner",
+    "description": "Your first step into Pilates! Explore foundational movements that connect breathing, alignment, and muscle engagement in a gentle full-body flow designed for beginner"
+  },
+  {
+    "name": "Lyrical Dance contemporer ",
+    "aliases": ["Contemporary Dance / Lyrical Dance", "Contemporary Dance/Lyrical Dance"],
+    "type": "Dance",
+    "instructor": "Wudev",
+    "level": "All Levels",
+    "description": "Pop music, flowing dance, technic and have fun"
+  },
+  {
+    "name": "vinyasa flow",
+    "type": "Yoga",
+    "instructor": "Ava Amanda",
+    "level": "All Levels",
+    "description": "Find your rhythm, build your strength, and move with your breath.\nA dynamic and creative flow designed to connect strength and breath through movement. Expect a continuous practice with a moderate to high-paced rhythm, exploring transitions, balance, and strength along the way.\nFor practitioners with at least 3–5 previous yoga sessions.\n"
+  },
+  {
+    "name": "Vinyasa to Yin : Move to Melt",
+    "type": "Yoga",
+    "instructor": "Ava Amanda",
+    "level": "All Levels",
+    "description": "From strength to softness. From movement to stillness.\nA practice that brings together two beautiful contrasts. Begin with 55 minutes of Vinyasa Flow to build strength, create openness, and move with your breath. Then slowly transition into 20 minutes of Yin Yoga, allowing the body to soften, release, and surrender.\nAn invitation to find balance between effort and ease, power and stillness."
+  },
+  {
+    "name": "AM Ritual",
+    "type": "Yoga",
+    "instructor": "Ava Amanda",
+    "level": "All Levels",
+    "description": "Wake up, slow down, and reconnect with yourself.\nA mindful morning Vinyasa practice designed to bring you closer to your body through intentional movement.\nMoving one step at a time, allowing you to tune into your breath, explore your body's sensations, and find connection within each movement.\nNot about how far you can go, but how deeply you can connect.\nStart your morning with presence. "
+  },
+  {
+    "name": "power vinyasa",
+    "type": "Yoga",
+    "instructor": "Ava Amanda",
+    "level": "Intermediate",
+    "description": "A strong and dynamic flow designed to challenge your strength, endurance, and stability.\nExplore continuous sequences, challenging transitions, and strength-focused movements while maintaining connection between breath and movement.\nFor practitioners with consistent yoga experience and familiarity with basic Vinyasa practice"
+  },
+  {
+    "name": "Surya Namaskar/beginner Vinyasa",
+    "aliases": ["Surya Namaskar"],
+    "type": "Yoga",
+    "instructor": "Ava Amanda",
+    "level": "Beginner",
+    "description": "Every journey begins with a first step.\nAn introductory yoga practice designed to help you discover and build awareness of yoga through the traditional Sun Salutation sequence.\nExplore fundamental movements, learn to connect your breath with each posture, and gradually become more familiar with your body through mindful practice.\n\n"
+  },
+  {
+    "name": "Slow burn",
+    "aliases": ["Mat Pilates : Slow Burn"],
+    "type": "Mat Pilates",
+    "instructor": "Tiara",
+    "level": "Beginner",
+    "description": "It's suitable for those who wants to fit in the class with full body workout and move slowly with core control"
+  },
+  {
+    "name": "Sweat on Mat",
+    "aliases": ["Mat Pilates : Sweat on mat"],
+    "type": "Mat Pilates",
+    "instructor": "Tiara",
+    "level": "All Levels",
+    "description": "This class Suitable for those who wants to Pilates with full body work out and moving with core control, most of the movement will be 'layering'"
+  },
+  {
+    "name": "Fun(tastic) Core",
+    "aliases": ["Mat Pilates : Funtastic core"],
+    "type": "Mat Pilates",
+    "instructor": "Tiara",
+    "level": "All Levels",
+    "description": "The class would be full of core exercise to make you more strongest in other movement"
+  },
+  {
+    "name": "No Props Just Bodyweight and (Lany, Taylor Swift, or etc)",
+    "type": "Mat Pilates",
+    "instructor": "Tiara",
+    "level": "All Levels",
+    "description": "No props or equipment in this class: just you, your bodyweight, core control, and your favorite playlist on repeat (the band/artist is tentative)."
+  }
+]

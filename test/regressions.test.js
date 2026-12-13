@@ -7,6 +7,31 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
+test('class descriptions have one clean source and reach both customer surfaces', () => {
+  const source = JSON.parse(read('data/class-descriptions.json'));
+  const namesAndAliases = source.flatMap(item => [item.name, ...(Array.isArray(item.aliases) ? item.aliases : [])]);
+  const normalizedNames = namesAndAliases.map(item => String(item).normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase());
+  assert.ok(source.length > 0);
+  assert.equal(new Set(normalizedNames).size, namesAndAliases.length);
+  for (const item of source) {
+    assert.ok(item.name);
+    assert.ok(item.type);
+    assert.ok(item.instructor);
+    assert.ok(item.level);
+    assert.equal(typeof item.description, 'string');
+    assert.ok(item.description.trim());
+  }
+  const server = read('server.js');
+  const classesPage = read('public/pages/classes.html');
+  const core = read('public/js/core.js');
+  assert.match(server, /require\('\.\/data\/class-descriptions\.json'\)/);
+  assert.match(server, /Array\.isArray\(item\.aliases\)/);
+  assert.match(server, /description:classDescriptionFor\(s\.classes\?\.name/);
+  assert.match(server, /description:classDescriptionFor\(c\.name/);
+  assert.match(classesPage, /escHtml\(c\.description\)/);
+  assert.match(core, /qs\('#bk-description'\)\.textContent=_BK\.description/);
+});
+
 test('all server and browser JavaScript assets parse', () => {
   for (const file of ['server.js', 'public/js/core.js', 'public/js/admin.js']) {
     assert.doesNotThrow(() => new vm.Script(read(file), { filename: file }));

@@ -15,6 +15,7 @@ const nodemailer= require('nodemailer');
 const { generateInvoicePDF } = require('./lib/invoice');
 const { createNotifier } = require('./lib/notify');
 const { buildAdminStats } = require('./lib/stats');
+const CLASS_DESCRIPTION_SOURCE = require('./data/class-descriptions.json');
 
 const JWT_SECRET     = process.env.JWT_SECRET     || 'avaia-dev-secret-CHANGE-IN-PRODUCTION';
 const JWT_SECRET_IS_DEFAULT = !process.env.JWT_SECRET;
@@ -110,6 +111,22 @@ function escapeHtml(value){
   return String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[ch]));
+}
+
+function normalizeClassName(value){
+  return String(value ?? '').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+}
+
+const CLASS_DESCRIPTIONS = new Map(
+  CLASS_DESCRIPTION_SOURCE
+    .filter(item => item && item.name && typeof item.description === 'string')
+    .flatMap(item => [item.name, ...(Array.isArray(item.aliases) ? item.aliases : [])]
+      .map(name => [normalizeClassName(name), item.description])),
+);
+
+function classDescriptionFor(name, fallback=''){
+  const sourceDescription = CLASS_DESCRIPTIONS.get(normalizeClassName(name));
+  return sourceDescription || String(fallback ?? '');
 }
 
 function emailBookingConfirm(booking, studioName='Avaia Studio') {
@@ -1210,8 +1227,10 @@ app.get('/api/auth/diagnostic', async(req,res)=>{
 
 app.get('/api/classes',async(req,res)=>{
   if(USE_SB){const{data,error}=await supabase.from('classes').select('*').order('name');
-    if(error) return res.status(500).json({error:error.message}); return res.json(data);}
-  res.json(unreachableLocalStoreRead().classes);
+    if(error) return res.status(500).json({error:error.message});
+    return res.json((data||[]).map(c=>({...c,description:classDescriptionFor(c.name,c.description)})));
+  }
+  res.json(unreachableLocalStoreRead().classes.map(c=>({...c,description:classDescriptionFor(c.name,c.description)})));
 });
 app.post('/api/classes',requireStaff,async(req,res)=>{
   const body={...req.body};
@@ -1284,7 +1303,7 @@ app.get('/api/schedule',async(req,res)=>{
   if(USE_SB){
     const dateFilter = String(req.query?.date || '').trim();
     let q = supabase.from('schedule')
-      .select('*,classes(name,instructor,level,duration,capacity,price)')
+      .select('*,classes(*)')
       .order('session_date',{ascending:true,nullsFirst:false})
       .order('time',{ascending:true});
     if(dateFilter) q = q.eq('session_date', dateFilter);
@@ -1293,14 +1312,16 @@ app.get('/api/schedule',async(req,res)=>{
     return res.json((data||[]).map(s=>({...s,
       day:s.day || (s.session_date ? new Date(s.session_date+'T00:00:00').toLocaleDateString('en-US',{weekday:'long'}) : ''),
       className:s.classes?.name,instructor:s.classes?.instructor,
-      level:s.classes?.level,duration:s.classes?.duration,capacity:s.classes?.capacity,price:s.classes?.price
+      level:s.classes?.level,duration:s.classes?.duration,capacity:s.classes?.capacity,price:s.classes?.price,
+      description:classDescriptionFor(s.classes?.name,s.classes?.description || s.description)
     })));
   }
   const db=unreachableLocalStoreRead();
   res.json(db.schedule.map(s=>{
     const c=db.classes.find(x=>x.id===(s.classId||s.class_id))||{};
     return{...s,class_id:s.classId,className:c.name,instructor:c.instructor,
-      level:c.level,duration:c.duration,capacity:c.capacity,price:c.price||0};
+      level:c.level,duration:c.duration,capacity:c.capacity,price:c.price||0,
+      description:classDescriptionFor(c.name,c.description || s.description)};
   }));
 });
 app.post('/api/schedule',requireStaff,async(req,res)=>{
