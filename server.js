@@ -1522,7 +1522,7 @@ app.post('/api/bookings/import',requireAdmin,uploadXLSX.single('file'),async(req
       imported++;
     }
     res.json({ok:true,imported,skipped});
-  }catch(e){res.status(500).json({error:e.message});}
+  }catch(e){ console.error('booking import:',e.message); res.status(500).json({error:'We could not import the bookings. Check the file and try again.'}); }
 });
 
 app.get('/api/members',requireAdmin,async(req,res)=>{
@@ -1628,7 +1628,7 @@ app.post('/api/members/import',requireAdmin,uploadXLSX.single('file'),async(req,
       imported++;
     }
     res.json({ok:true,imported});
-  }catch(e){res.status(500).json({error:e.message});}
+  }catch(e){ console.error('member import:',e.message); res.status(500).json({error:'We could not import the members. Check the file and try again.'}); }
 });
 app.get('/api/memberships',async(req,res)=>{
   if(USE_SB){const{data}=await supabase.from('memberships').select('*').order('created_at',{ascending:false}); return res.json(data||[]);}
@@ -1844,7 +1844,8 @@ app.post('/api/payment/create',paymentCreateLimiter,async(req,res)=>{
     slotReserved = await reserveScheduleSlot(bookingData.schedule_id);
     if(!slotReserved) return res.status(409).json({error:'This class is already full. Please choose another session.'});
   } catch(e) {
-    return res.status(503).json({error:e.message});
+    console.error('booking slot reservation:',e.message);
+    return res.status(503).json({error:'We could not reserve this class right now. Please try again.'});
   }
 
   const pending={
@@ -1869,8 +1870,9 @@ app.post('/api/payment/create',paymentCreateLimiter,async(req,res)=>{
       const remaining=Math.max(0,(activePkg.credits_total||0)-(activePkg.credits_used||0)-1);
       return res.json({ok:true,orderId,redeemed:true,booking:confirmed,creditsLeft:remaining,packageName:activePkg.package_name});
     }catch(e){
+      console.error('booking package credit redemption:',e.message);
       await cancelBooking(orderId,'package_credit_error');
-      return res.status(500).json({error:e.message});
+      return res.status(500).json({error:'We could not apply your membership credit. Please try again.'});
     }
   }
 
@@ -1904,9 +1906,9 @@ app.post('/api/payment/create',paymentCreateLimiter,async(req,res)=>{
     const txn=await snap.createTransaction(param);
     res.json({ok:true,orderId,token:txn.token,redirectUrl:txn.redirect_url});
   }catch(e){
-    console.error('Midtrans:',e.message);
+    console.error('Midtrans booking transaction:',e.message);
     await cancelBooking(orderId,'payment_create_error');
-    res.status(500).json({error:e.message});
+    res.status(502).json({error:'We could not start the payment. Please try again. If your bank shows a charge, contact the studio before paying again.'});
   }
 });
 
@@ -1921,7 +1923,10 @@ app.post('/api/payment/notification',async(req,res)=>{
     if(ok) await (isPackage?confirmPackagePurchase(order_id,payment_type||'midtrans'):confirmBooking(order_id,payment_type||'midtrans'));
     else if(['deny','cancel','expire'].includes(transaction_status)) await (isPackage?cancelPackagePurchase(order_id,transaction_status):cancelBooking(order_id,transaction_status));
     res.json({ok:true});
-  }catch(e){res.status(500).json({error:e.message});}
+  }catch(e){
+    console.error('Midtrans payment notification:',e.message);
+    res.status(500).json({error:'Payment notification could not be processed.'});
+  }
 });
 
 app.post('/api/payment/simulate',async(req,res)=>{
@@ -1930,7 +1935,7 @@ app.post('/api/payment/simulate',async(req,res)=>{
   const{orderId}=req.body;
   if(!orderId) return res.status(400).json({error:'orderId required'});
   try{const b=await confirmBooking(orderId,'simulated'); res.json({ok:true,booking:b});}
-  catch(e){res.status(500).json({error:e.message});}
+  catch(e){ console.error('booking payment simulation:',e.message); res.status(500).json({error:'We could not complete the payment simulation. Please try again.'}); }
 });
 
 // Asks Midtrans directly what a transaction's real status is right now, and
@@ -2063,13 +2068,13 @@ app.get('/api/payment/status/:orderId',paymentStatusLimiter,async(req,res)=>{
     const {data:pkg,error:pkgErr}=await supabase.from('member_packages')
       .select('status,package_name,credits_total,expires_at')
       .eq('payment_order_id',orderId).maybeSingle();
-    if(pkgErr) return res.status(500).json({error:'Unable to check membership payment: '+pkgErr.message});
+    if(pkgErr){ console.error('payment status membership lookup:',pkgErr.message); return res.status(500).json({error:'We could not check this membership payment right now. Please refresh in a moment.'}); }
     if(pkg) return res.json({status:pkg.status||'active',package:publicPackagePayment(pkg)});
 
     const {data:pendingPkg,error:pendingErr}=await supabase.from('pending_package_purchases')
       .select('status,package_name,credits_total,expires_at,created_at')
       .eq('id',orderId).maybeSingle();
-    if(pendingErr) return res.status(500).json({error:'Unable to check membership payment: '+pendingErr.message});
+    if(pendingErr){ console.error('payment status pending membership lookup:',pendingErr.message); return res.status(500).json({error:'We could not check this membership payment right now. Please refresh in a moment.'}); }
     if(!pendingPkg) return res.status(404).json({error:'Membership payment not found'});
 
     if(!String(pendingPkg.status||'').startsWith('cancelled_')){
@@ -2087,13 +2092,13 @@ app.get('/api/payment/status/:orderId',paymentStatusLimiter,async(req,res)=>{
   let {data:b,error:bErr}=await supabase.from('bookings')
     .select('status,class,date,time,amount,payment_type,paid_at,created_at')
     .eq('id',orderId).maybeSingle();
-  if(bErr) return res.status(500).json({error:'Unable to check booking payment: '+bErr.message});
+  if(bErr){ console.error('payment status booking lookup:',bErr.message); return res.status(500).json({error:'We could not check this booking payment right now. Please refresh in a moment.'}); }
   if(b) return res.json({status:b.status,booking:publicBookingPayment(b)});
 
   const {data:pendingBooking,error:pbErr}=await supabase.from('pending_bookings')
     .select('status,class,date,time,amount,payment_type,paid_at,created_at')
     .eq('id',orderId).maybeSingle();
-  if(pbErr) return res.status(500).json({error:'Unable to check booking payment: '+pbErr.message});
+  if(pbErr){ console.error('payment status pending booking lookup:',pbErr.message); return res.status(500).json({error:'We could not check this booking payment right now. Please refresh in a moment.'}); }
   if(!pendingBooking) return res.status(404).json({error:'Booking payment not found'});
 
   if(!String(pendingBooking.status||'').startsWith('cancelled_')){
@@ -2172,7 +2177,8 @@ app.post('/api/admin/reconcile-pending',requireAdmin,async(req,res)=>{
     const result=await reconcileAllPendingPayments(0);
     res.json({ok:true,...result});
   }catch(e){
-    res.status(500).json({error:e.message});
+    console.error('admin reconcile pending payments:',e.message);
+    res.status(500).json({error:'We could not finish checking pending payments. Please try again.'});
   }
 });
 
@@ -2244,9 +2250,9 @@ app.post('/api/membership-purchase/create',requireMember,async(req,res)=>{
     const txn=await snap.createTransaction(param);
     res.json({ok:true,orderId,token:txn.token,redirectUrl:txn.redirect_url});
   }catch(e){
-    console.error('Midtrans:',e.message);
+    console.error('Midtrans membership transaction:',e.message);
     await cancelPackagePurchase(orderId,'payment_create_error');
-    res.status(500).json({error:e.message});
+    res.status(502).json({error:'We could not start the membership payment. Please try again. If your bank shows a charge, contact the studio before paying again.'});
   }
 });
 
@@ -2256,7 +2262,7 @@ app.post('/api/membership-purchase/simulate',async(req,res)=>{
   const{orderId}=req.body;
   if(!orderId) return res.status(400).json({error:'orderId required'});
   try{const p=await confirmPackagePurchase(orderId,'simulated'); res.json({ok:true,package:p});}
-  catch(e){res.status(500).json({error:e.message});}
+  catch(e){ console.error('membership payment simulation:',e.message); res.status(500).json({error:'We could not complete the payment simulation. Please try again.'}); }
 });
 
 app.get('/api/my-packages',requireMember,async(req,res)=>{
@@ -2416,7 +2422,8 @@ app.post('/api/member-packages/manual',requireAdmin,async(req,res)=>{
       if(insertErr.code==='42703' || /manual_fingerprint|column .* does not exist|schema cache/i.test(insertErr.message||'')){
         return res.status(500).json({error:'Database is missing required columns for this feature. In your Supabase project, open SQL Editor and run migrations/009_manual_membership_admin.sql and migrations/016_manual_membership_idempotency.sql, then try again.'});
       }
-      return res.status(500).json({error:insertErr.message});
+      console.error('Manual membership insert:',insertErr.message);
+      return res.status(500).json({error:'We could not save this membership. Please check the member and package, then try again.'});
     }
 
     const {error:updateErr}=await supabase.from('members').update({membership_type:pkg.name}).eq('id',member.id);
@@ -2433,7 +2440,7 @@ app.post('/api/member-packages/manual',requireAdmin,async(req,res)=>{
     res.json({ok:true,package:{...inserted,computed_status:computePkgStatus(inserted)}});
   }catch(e){
     console.error('Manual membership:',e);
-    res.status(500).json({error:e.message});
+    res.status(500).json({error:'We could not save this membership. Please try again.'});
   }
 });
 // Full edit of an already-assigned membership — previously the only way to
@@ -2486,7 +2493,7 @@ app.put('/api/member-packages/:id',requireAdmin,async(req,res)=>{
     res.json({ok:true,package:{...updated,computed_status:computePkgStatus(updated)}});
   }catch(e){
     console.error('Edit member package:',e);
-    res.status(500).json({error:e.message});
+    res.status(500).json({error:'We could not save the membership changes. Please try again.'});
   }
 });
 app.delete('/api/member-packages/:id',requireAdmin,async(req,res)=>{
@@ -3097,7 +3104,7 @@ app.get('/api/stats/admin',requireAdmin,async(req,res)=>{
     }
 
     res.json(stats);
-  }catch(e){ res.status(500).json({error:e.message}); }
+  }catch(e){ console.error('analytics:',e.message); res.status(500).json({error:'We could not load the report right now. Please try again.'}); }
 });
 app.get('/api/invoice/:id',async(req,res)=>{
   let booking, isPackage=false;

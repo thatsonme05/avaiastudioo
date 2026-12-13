@@ -365,7 +365,7 @@
           <h2 class="adm-title" style="margin:0">Class Management</h2>
           <button class="btn bp bsm" onclick="openClsMo()">+ Add Class</button>
         </div>
-        <div class="tw"><table class="tbl"><thead><tr><th>Name</th><th>Instructor</th><th>Level</th><th>Duration</th><th>Price</th><th>Capacity</th><th></th></tr></thead><tbody id="cls-body"></tbody></table></div>
+        <div class="tw"><table class="tbl"><thead><tr><th>Name</th><th>Description</th><th>Instructor</th><th>Level</th><th>Duration</th><th>Price</th><th>Capacity</th><th></th></tr></thead><tbody id="cls-body"></tbody></table></div>
       </div>
 
       <!-- MANAGE STAFF -->
@@ -515,15 +515,16 @@
   <div class="mbox">
     <button class="mc" onclick="closeMo('cls-mo')">&#215;</button>
     <h2 class="m-title" id="cls-mo-t" style="margin-bottom:20px">Add Class</h2>
+    <p class="cls-edit-context" id="cls-edit-context" role="status">New class: add the description customers will see on the Classes page and booking checkout.</p>
     <input type="hidden" id="cls-eid">
     <div class="fg"><label class="fl">Class Name</label><input type="text" class="fi" id="cls-name"></div>
     <div class="fr"><div class="fg"><label class="fl">Instructor</label><input type="text" class="fi" id="cls-inst"></div>
     <div class="fg"><label class="fl">Level</label><select class="fs fi" id="cls-lv"><option>All Levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div></div>
     <div class="fr"><div class="fg"><label class="fl">Duration</label><input type="text" class="fi" id="cls-dur" placeholder="60 minutes"></div>
     <div class="fg"><label class="fl">Capacity</label><input type="number" class="fi" id="cls-cap" placeholder="12"></div></div>
-    <div class="fg"><label class="fl" for="cls-desc">Class Description</label><textarea class="ft fi" id="cls-desc" rows="6" maxlength="5000" aria-describedby="cls-desc-hint" placeholder="Describe what guests can expect from this class."></textarea><p class="sm cls-desc-hint" id="cls-desc-hint">Shown on the Classes page and in the booking checkout.</p></div>
+    <div class="fg"><label class="fl" for="cls-desc">Class description shown to customers</label><textarea class="ft fi" id="cls-desc" rows="6" maxlength="5000" aria-describedby="cls-desc-hint" oninput="syncClassDescriptionMeta()" placeholder="Describe what guests can expect from this class."></textarea><div class="cls-desc-meta"><p class="sm cls-desc-hint" id="cls-desc-hint">This exact text appears on the Classes page and in the booking checkout.</p><span class="sm cls-desc-count" id="cls-desc-count" aria-live="polite">0 / 5,000 characters</span></div><div class="cls-desc-preview"><strong>Customer preview</strong><p id="cls-desc-preview">The customer-facing description will appear here.</p></div></div>
     <div class="fg"><label class="fl">Price (IDR)</label><input type="number" class="fi" id="cls-price" placeholder="e.g. 150000" required></div>
-    <button class="btn bp" style="width:100%" onclick="saveCls()">Save Class</button>
+    <button class="btn bp" style="width:100%" id="cls-save-btn" onclick="saveCls()">Save Class</button>
   </div>
 </div>
 
@@ -660,7 +661,7 @@
   </div>
 </div>
 
-<div id="_toast" class="toast"></div>
-<script src="/js/admin.js?v=20260821manualfix1"></script>
+<div id="_toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true"></div>
+<script src="/js/admin.js?v=20261213descriptionerrors1"></script>
 </body>
 </html>

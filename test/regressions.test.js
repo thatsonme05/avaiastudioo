@@ -55,6 +55,27 @@ test('class descriptions are editable, persisted, and safe on long checkout scre
   assert.match(globalCss, /\.bk-box\{[^}]*overflow-y:auto/);
 });
 
+test('class editing identifies the customer copy and payment failures stay readable', () => {
+  const adminHtml = read('public/pages/admin.html');
+  const admin = read('public/js/admin.js');
+  const core = read('public/js/core.js');
+  const server = read('server.js');
+  const paymentError = read('public/pages/payment-error.html');
+  assert.match(adminHtml, /<th>Description<\/th>/);
+  assert.match(adminHtml, /id="cls-edit-context"/);
+  assert.match(adminHtml, /id="cls-desc-preview"/);
+  assert.match(adminHtml, /oninput="syncClassDescriptionMeta\(\)"/);
+  assert.match(admin, /function syncClassDescriptionMeta\(\)/);
+  assert.match(admin, /function readableErrorMessage\(value/);
+  assert.match(core, /function readableErrorMessage\(value/);
+  assert.match(core, /readableErrorMessage\(txn\.error/);
+  assert.match(server, /We could not start the payment\. Please try again\./);
+  assert.match(server, /We could not check this booking payment right now/);
+  assert.match(paymentError, /Payment Not Completed/);
+  assert.match(paymentError, /do not pay again yet/);
+  assert.doesNotMatch(server.slice(server.indexOf("app.post('/api/payment/create'"), server.indexOf("app.post('/api/payment/notification'")), /res\.status\(500\)\.json\(\{error:e\.message\}\)/);
+});
+
 test('all server and browser JavaScript assets parse', () => {
   for (const file of ['server.js', 'public/js/core.js', 'public/js/admin.js']) {
     assert.doesNotThrow(() => new vm.Script(read(file), { filename: file }));
@@ -66,6 +87,7 @@ test('all server and browser JavaScript assets parse', () => {
     'public/pages/admin.html',
     'public/pages/payment-finish.html',
     'public/pages/payment-pending.html',
+    'public/pages/payment-error.html',
   ]) {
     const scripts = [...read(file).matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
     for (const [index, match] of scripts.entries()) {

@@ -344,7 +344,7 @@ async function doLogin(){
       return;
     }
 
-    toast(d.error||t('msg.wrongcreds'),'err');
+    toast(readableErrorMessage(d.error,t('msg.wrongcreds')),'err');
   }catch(e){
     console.error('login',e);
     toast(t('msg.connerror'),'err');
@@ -377,7 +377,7 @@ async function doRegister(){
       qs('#rg-ok-msg').textContent=t('msg.welcome')+' '+fn+t('msg.registeredwith');
       qs('#rg-ok').classList.add('show');
       if(typeof onAfterLogin==='function') onAfterLogin(d.user);
-    }else toast(d.error||t('msg.registrationfailed'),'err');
+    }else toast(readableErrorMessage(d.error,t('msg.registrationfailed')),'err');
   }catch(e){toast(t('msg.connerror'),'err');}
 }
 
@@ -391,7 +391,7 @@ async function doForgotPassword(){
       qs('#fp-form').style.display='none';
       qs('#fp-ok').classList.add('show');
     }else{
-      toast(d.error||t('msg.connerror'),'err');
+      toast(readableErrorMessage(d.error,t('msg.connerror')),'err');
     }
   }catch(e){
     toast(t('msg.connerror'),'err');
@@ -542,7 +542,7 @@ function injectModals(){
       </div>
     </div>
   </div>
-  <div id="_toast" class="toast"></div>`;
+  <div id="_toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true"></div>`;
   if(window.PAGE_ID==='booking') div.querySelector('#bk-mo')?.remove();
   document.body.appendChild(div);
   document.querySelectorAll('.mo').forEach(el=>{
@@ -688,7 +688,7 @@ async function submitBookingWithPayment(){
     const r=await fetchWithTimeout(API+'/api/payment/create',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({bookingData,amount:_BK.price,className:_BK.name})});
     const txn=await r.json();
-    if(!txn.ok){toast(txn.error||t('msg.failedtransaction'),'err');if(btn){btn.textContent=t('modal.booking.continue');btn.disabled=false;}return;}
+    if(!txn.ok){toast(readableErrorMessage(txn.error,t('msg.failedtransaction')),'err');if(btn){btn.textContent=t('modal.booking.continue');btn.disabled=false;}return;}
 
     if(txn.redeemed){
       // Paid instantly using an active package credit — no payment gateway needed
@@ -701,7 +701,7 @@ async function submitBookingWithPayment(){
       if(sim.ok){
         completeBooking('<strong>'+escHtml(fn)+'</strong> '+t('msg.bookingfor')+' <strong>'+escHtml(_BK.name)+'</strong> '+t('msg.on')+' '+escHtml(_BK.dateStr)+' '+t('msg.at')+' '+escHtml(_BK.time)+' '+t('msg.confirmedsaved')+'<br><small style="color:var(--a);margin-top:4px;display:block">'+t('msg.simmodenote')+'</small>');
         updateSlotEl(_BK.schedId);
-      }else toast(sim.error||t('msg.somethingwrong'),'err');
+      }else toast(readableErrorMessage(sim.error,t('msg.somethingwrong')),'err');
     }else{
       // Midtrans Snap
       await ensureSnapLoaded();
@@ -764,16 +764,16 @@ async function submitPackagePurchase(){
     const r=await fetchWithTimeout(API+'/api/membership-purchase/create',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({memberPhone:CU.phone,packageId:_PKG.id})});
     const txn=await r.json();
-    if(!txn.ok){toast(txn.error||t('msg.failedtransaction'),'err');if(btn){btn.textContent=t('modal.package.paynow');btn.disabled=false;}return;}
+    if(!txn.ok){toast(readableErrorMessage(txn.error,t('msg.failedtransaction')),'err');if(btn){btn.textContent=t('modal.package.paynow');btn.disabled=false;}return;}
 
     if(txn.simulated){
       const r2=await fetchWithTimeout(API+'/api/membership-purchase/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:txn.orderId})});
       const sim=await r2.json();
       if(sim.ok){
         qs('#pkg-form').style.display='none';
-        qs('#pkg-ok-msg').innerHTML='<strong>'+esc(_PKG.name)+'</strong> '+t('msg.packagenowactive')+' '+(_PKG.credits||1)+' '+t('msg.creditsvalidfor')+' '+(_PKG.validity_days||30)+' '+t('msg.days')+'<br><small style="color:var(--a);margin-top:4px;display:block">'+t('msg.simmodenote')+'</small>';
+        qs('#pkg-ok-msg').innerHTML='<strong>'+escHtml(_PKG.name)+'</strong> '+t('msg.packagenowactive')+' '+Number(_PKG.credits||1)+' '+t('msg.creditsvalidfor')+' '+Number(_PKG.validity_days||30)+' '+t('msg.days')+'<br><small style="color:var(--a);margin-top:4px;display:block">'+t('msg.simmodenote')+'</small>';
         qs('#pkg-ok').classList.add('show');
-      }else toast(sim.error||t('msg.somethingwrong'),'err');
+      }else toast(readableErrorMessage(sim.error,t('msg.somethingwrong')),'err');
     }else{
       await ensureSnapLoaded();
       closeMo('pkg-mo');
@@ -808,6 +808,25 @@ function qs(sel){return document.querySelector(sel);}
 function esc(s){return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
 function escHtml(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function fmtRp(n){return'IDR '+Number(n||0).toLocaleString('en-US');}
+function readableErrorMessage(value,fallback='Something went wrong. Please try again.'){
+  let message=value;
+  if(message && typeof message==='object'){
+    if(message.code||message.hint||message.details||message.stack) return fallback;
+    message=message.error||message.message||message.detail||'';
+  }
+  if(message==null) return fallback;
+  message=String(message).trim();
+  if(!message) return fallback;
+  try{
+    if(/^[\[{]/.test(message)){
+      const parsed=JSON.parse(message);
+      if(parsed && typeof parsed==='object' && (parsed.code||parsed.hint||parsed.details||parsed.stack)) return fallback;
+      return readableErrorMessage(parsed,fallback);
+    }
+  }catch(e){ return fallback; }
+  if(message.length>240 || /\b(?:postgres|postgrest|supabase|midtrans|pgrst|sqlstate|stack trace|syntax error|database|relation .* does not exist|column .* does not exist|violates .* constraint|permission denied|econn|etimedout)\b/i.test(message)) return fallback;
+  return message;
+}
 
 /* ── REALTIME (polling — no Socket.IO, safe on any budget hosting) ── */
 let _notifPollTimer = null;

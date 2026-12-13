@@ -129,7 +129,7 @@ async function gateLogin(){
     try{ d=await r.json(); }catch(e){}
 
     if(r.status===429){
-      showErr(d.error||'Too many attempts for this account. Please wait 15 minutes.');
+      showErr(readableErrorMessage(d.error,'Too many attempts for this account. Please wait 15 minutes.'));
       return;
     }
 
@@ -138,7 +138,7 @@ async function gateLogin(){
       localStorage.setItem('avaia_staff_user',JSON.stringify(d.user));
       showAdm();
     } else {
-      showErr(d.error||'Incorrect username or password.');
+      showErr(readableErrorMessage(d.error,'Incorrect username or password.'));
     }
   }catch(e){
     console.error('staff login:',e);
@@ -294,9 +294,28 @@ function syncC(pid,hid){
 async function checkRes(r){
   if(r.ok) return true;
   let msg='Something went wrong ('+r.status+').';
-  try{ const d=await r.json(); if(d.error) msg=d.error; }catch(e){}
+  try{ const d=await r.json(); msg=readableErrorMessage(d,msg); }catch(e){}
   toast(msg,'err');
   return false;
+}
+function readableErrorMessage(value,fallback='Something went wrong. Please try again.'){
+  let message=value;
+  if(message && typeof message==='object'){
+    if(message.code||message.hint||message.details||message.stack) return fallback;
+    message=message.error||message.message||message.detail||'';
+  }
+  if(message==null) return fallback;
+  message=String(message).trim();
+  if(!message) return fallback;
+  try{
+    if(/^[\[{]/.test(message)){
+      const parsed=JSON.parse(message);
+      if(parsed && typeof parsed==='object' && (parsed.code||parsed.hint||parsed.details||parsed.stack)) return fallback;
+      return readableErrorMessage(parsed,fallback);
+    }
+  }catch(e){ return fallback; }
+  if(message.length>240 || /\b(?:postgres|postgrest|supabase|midtrans|pgrst|sqlstate|stack trace|syntax error|database|relation .* does not exist|column .* does not exist|violates .* constraint|permission denied|econn|etimedout)\b/i.test(message)) return fallback;
+  return message;
 }
 async function patch(body){
   const r=await fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -348,7 +367,7 @@ async function saveStaffPassword(){
   const r=await fetch('/api/auth/staff-password',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword:cp,newPassword:np})});
   const d=await r.json();
   if(d.ok){ sv('staff-cur','');sv('staff-new','');sv('staff-confirm',''); toast('Password updated successfully.','ok'); }
-  else toast(d.error||'Failed to update password.','err');
+  else toast(readableErrorMessage(d.error,'Failed to update password.'),'err');
 }
 
 function updateStats(){
@@ -476,7 +495,7 @@ async function markNoShow(id){
   const r=await fetch('/api/bookings/'+id+'/no-show',{method:'PUT'});
   const d=await r.json();
   if(d.ok){ await loadABk(); toast('Booking marked as No Show.','ok'); }
-  else toast(d.error||'Failed to update.','err');
+  else toast(readableErrorMessage(d.error,'Failed to update.'),'err');
 }
 async function delBk(id){ if(!confirm('Delete this booking?'))return; const r=await fetch('/api/bookings/'+id,{method:'DELETE'}); if(!(await checkRes(r))) return; await loadABk(); updateStats(); toast('Booking deleted.'); }
 
@@ -489,7 +508,7 @@ async function reconcilePending(){
   try{
     const r=await fetch('/api/admin/reconcile-pending',{method:'POST'});
     const d=await r.json();
-    if(!d.ok){ box.innerHTML='<strong style="color:var(--bad,#a33d3d)">Failed:</strong> '+(d.error||'Unknown error.'); return; }
+    if(!d.ok){ box.textContent=readableErrorMessage(d.error,'We could not complete this check. Please try again.'); box.prepend(Object.assign(document.createElement('strong'),{textContent:'Failed: '})); return; }
     if(!d.scanned){ box.innerHTML='No pending payments found — everything is already settled.'; }
     else{
       const lines=d.results.map(x=>{
@@ -518,7 +537,7 @@ async function importBookings(input){
     const r=await fetch('/api/bookings/import',{method:'POST',body:form});
     const d=await r.json();
     if(d.ok){ toast(d.imported+' bookings imported successfully.','ok'); await loadABk(); updateStats(); }
-    else toast(d.error||'Import failed.','err');
+    else toast(readableErrorMessage(d.error,'Import failed.'),'err');
   }catch(e){ toast('Failed to upload the file.','err'); }
   input.value='';
 }
@@ -653,24 +672,39 @@ async function importMembers(input){
     const r=await fetch('/api/members/import',{method:'POST',body:form});
     const d=await r.json();
     if(d.ok){ toast(d.imported+' members imported successfully.','ok'); await loadAMb(); updateStats(); }
-    else toast(d.error||'Import failed.','err');
+    else toast(readableErrorMessage(d.error,'Import failed.'),'err');
   }catch(e){ toast('Failed to upload the file.','err'); }
   input.value='';
 }
 
 /* ── CLASSES (admin & instructor) ── */
 async function loadACls(){
-  const r=await fetch('/api/classes'); ACls=await r.json();
+  const r=await fetch('/api/classes');
+  if(!(await checkRes(r))){ ACls=[]; return; }
+  let data;
+  try{ data=await r.json(); }catch(e){ ACls=[]; toast('Class list could not be read. Please refresh and try again.','err'); return; }
+  if(!Array.isArray(data)){ ACls=[]; toast(readableErrorMessage(data,'Class list could not be read. Please refresh and try again.'),'err'); return; }
+  ACls=data;
   const b=document.getElementById('cls-body'); if(!b) return;
   b.innerHTML=ACls.map(c=>{
     const priceLabel = (c.price && c.price>0) ? fmtRp(c.price) : '<span style="color:#a33d3d">⚠ Not set</span>';
-    return '<tr><td>'+c.name+'</td><td>'+c.instructor+'</td><td>'+c.level+'</td><td>'+c.duration+'</td><td>'+priceLabel+'</td><td>'+c.capacity+'</td><td><div style="display:flex;gap:6px"><button class="btn bo bsm" onclick="openEditCls(\''+c.id+'\')">Edit</button><button class="btn bd bsm" onclick="delCls(\''+c.id+'\')">Delete</button></div></td></tr>';
+    const description=String(c.description||'').trim();
+    const descPreview=description.replace(/\s+/g,' ').slice(0,180);
+    const descCell=descPreview
+      ? '<div class="cls-desc-cell" title="'+escHtml(description)+'">'+escHtml(descPreview)+(description.length>180?'…':'')+'</div>'
+      : '<div class="cls-desc-cell is-empty">No description yet</div>';
+    return '<tr><td><strong>'+escHtml(c.name||'—')+'</strong></td><td>'+descCell+'</td><td>'+escHtml(c.instructor||'—')+'</td><td>'+escHtml(c.level||'—')+'</td><td>'+escHtml(c.duration||'—')+'</td><td>'+priceLabel+'</td><td>'+escHtml(c.capacity??'—')+'</td><td><div style="display:flex;gap:6px"><button class="btn bo bsm" onclick="openEditCls(\''+escHtml(c.id)+'\')">Edit</button><button class="btn bd bsm" onclick="delCls(\''+escHtml(c.id)+'\')">Delete</button></div></td></tr>';
   }).join('');
 }
-function openClsMo(){ st('cls-mo-t','Add Class'); sv('cls-eid','');sv('cls-name','');sv('cls-inst','');sv('cls-dur','');sv('cls-cap','');sv('cls-desc','');sv('cls-price',''); document.getElementById('cls-lv').value='All Levels'; openMo('cls-mo'); }
+function syncClassDescriptionMeta(){
+  const value=gv('cls-desc');
+  st('cls-desc-count',value.length.toLocaleString('en-US')+' / 5,000 characters');
+  st('cls-desc-preview',value||'The customer-facing description will appear here.');
+}
+function openClsMo(){ st('cls-mo-t','Add Class'); st('cls-edit-context','New class: add the description customers will see on the Classes page and booking checkout.'); st('cls-save-btn','Save Class'); sv('cls-eid','');sv('cls-name','');sv('cls-inst','');sv('cls-dur','');sv('cls-cap','');sv('cls-desc','');sv('cls-price',''); document.getElementById('cls-lv').value='All Levels'; syncClassDescriptionMeta(); openMo('cls-mo'); }
 function openEditCls(id){
   const c=ACls.find(x=>x.id===id); if(!c) return;
-  st('cls-mo-t','Edit Class'); sv('cls-eid',c.id);sv('cls-name',c.name);sv('cls-inst',c.instructor);
+  st('cls-mo-t','Edit Class'); st('cls-edit-context','Editing: '+(c.name||'this class')+'. Changes to the description appear on the Classes page and booking checkout.'); st('cls-save-btn','Save Class Changes'); sv('cls-eid',c.id);sv('cls-name',c.name);sv('cls-inst',c.instructor);
   document.getElementById('cls-lv').value=c.level;sv('cls-dur',c.duration);sv('cls-cap',c.capacity);sv('cls-desc',c.description||'');
   // Leave the price field blank rather than silently pre-filling 85000 when
   // no price is set — pre-filling made it look like a real saved value, so
@@ -678,6 +712,7 @@ function openEditCls(id){
   // class's price at 85000 on save. This is what caused bookings to keep
   // charging Rp85,000 even after the studio set the real price elsewhere.
   sv('cls-price', c.price && c.price>0 ? c.price : '');
+  syncClassDescriptionMeta();
   openMo('cls-mo');
 }
 async function saveCls(){
@@ -690,11 +725,16 @@ async function saveCls(){
   }
   const body={name:gv('cls-name'),instructor:gv('cls-inst'),level:document.getElementById('cls-lv').value,duration:gv('cls-dur'),capacity:parseInt(gv('cls-cap'))||12,description:gv('cls-desc'),price};
   if(!body.name||!body.instructor){ toast('Name and instructor are required.','err'); return; }
-  const r = id
-    ? await fetch('/api/classes/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-    : await fetch('/api/classes',    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!(await checkRes(r))) return;
-  closeMo('cls-mo'); await loadACls(); updateStats(); toast('Class saved.','ok');
+  const btn=document.getElementById('cls-save-btn');
+  if(btn) btn.disabled=true;
+  try{
+    const r = id
+      ? await fetch('/api/classes/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      : await fetch('/api/classes',    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!(await checkRes(r))) return;
+    closeMo('cls-mo'); await loadACls(); updateStats(); toast('Class saved.','ok');
+  }catch(e){ toast(readableErrorMessage(e,'Could not save the class. Please try again.'),'err'); }
+  finally{ if(btn) btn.disabled=false; }
 }
 async function delCls(id){
   if(!confirm('Delete this class?'))return;
@@ -819,7 +859,7 @@ async function saveManualPkg(){
   try{
     const r=await fetch('/api/member-packages/manual',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json();
-    if(!r.ok||!d.ok){toast(d.error||'Could not activate membership.','err');return;}
+    if(!r.ok||!d.ok){toast(readableErrorMessage(d.error,'Could not activate membership.'),'err');return;}
     closeMo('manual-pkg-mo'); await loadAMb(); updateStats(); toast('Membership added to member successfully.','ok');
   }catch(e){toast('Could not activate membership.','err');}
   finally{ if(btn){ btn.disabled=false; btn.textContent='Activate Membership'; } }
@@ -942,11 +982,11 @@ async function saveStaff(){
   if(id){
     const r=await fetch('/api/staff/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json();
-    if(!d.ok){ toast(d.error||'Failed to save.','err'); return; }
+    if(!d.ok){ toast(readableErrorMessage(d.error,'Failed to save.'),'err'); return; }
   } else {
     const r=await fetch('/api/staff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const d=await r.json();
-    if(!d.ok){ toast(d.error||'Failed to save.','err'); return; }
+    if(!d.ok){ toast(readableErrorMessage(d.error,'Failed to save.'),'err'); return; }
   }
   closeMo('staff-mo'); await loadAStaff(); toast('Staff account saved.','ok');
 }
